@@ -1,0 +1,2003 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Direct Recharge · Reseller Panel Prototype</title>
+<style>
+:root{
+  --sider:#1f242d; --brand:#b026ff; --bg:#eef1f5; --card:#ffffff;
+  --border:#e9edf2; --border-2:#f0f2f5; --line:#e5e9f0;
+  --text:#111827; --text-2:#374151; --muted:#6b7280; --muted-2:#9ca3af;
+  --primary:#1677ff; --primary-h:#4096ff; --primary-a:#0958d9; --primary-soft:#e6f4ff;
+  --amber:#d46b08; --amber-bg:#fff7e6; --amber-border:#ffd591;
+  --red:#cf1322; --red-bg:#fff1f0; --red-border:#ffa39e;
+  --green:#389e0d; --green-bg:#f6ffed; --green-border:#b7eb8f;
+  --shadow-sm:0 1px 2px rgba(16,24,40,.05);
+  --shadow-md:0 6px 16px rgba(16,24,40,.08),0 3px 6px rgba(16,24,40,.05);
+  --shadow-lg:0 20px 50px rgba(15,23,42,.22),0 8px 20px rgba(15,23,42,.10);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body.no-scroll{overflow:hidden}
+button{font-family:inherit}
+h1,h2,h3,h4,p{margin:0}
+svg{display:block}
+::selection{background:#cfe6ff}
+.muted{color:var(--muted)}
+
+/* ---------- shell ---------- */
+.app{min-height:100vh}
+.sider{position:fixed;top:0;left:0;bottom:0;width:280px;background:var(--sider);z-index:100;display:flex;flex-direction:column;transition:transform .22s ease}
+.brand{padding:22px 28px;color:var(--brand);font-size:22px;font-weight:600;letter-spacing:.4px;line-height:1.2;flex:none}
+.sider-nav{flex:1;overflow-y:auto;padding-bottom:24px}
+.menu-item{display:flex;align-items:center;gap:8px;width:100%;height:52px;line-height:52px;padding:0 24px 0 28px;color:#9aa4b2;font-size:16px;border:0;border-left:4px solid transparent;background:transparent;cursor:pointer;text-align:left;position:relative;transition:color .15s,background .15s;white-space:nowrap}
+.menu-item:hover{color:#fff}
+.menu-item:focus-visible{outline:2px solid #b026ff;outline-offset:-2px}
+.menu-item.active{background:#2b3140;color:#fff;border-left-color:var(--brand);padding-left:24px}
+.menu-label{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:#faad14;color:#1f242d;font-size:12px;font-weight:700;line-height:1;letter-spacing:0}
+.menu-caret{display:inline-flex;color:#7c8798;transition:transform .18s ease;flex:none}
+.menu-item.open .menu-caret{transform:rotate(90deg);color:#c3ccd9}
+.submenu{background:#2f3442;display:none}
+.submenu.open{display:block}
+.submenu .menu-item{height:46px;line-height:46px;padding-left:44px;font-size:15px}
+.submenu .menu-item.active{padding-left:40px}
+.sider-mask{display:none}
+.main{margin-left:280px;min-height:100vh;display:flex;flex-direction:column;min-width:0}
+.header{height:64px;background:#fff;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:60}
+.header-left{display:flex;align-items:center;gap:8px;min-width:40px}
+.header-right{display:flex;align-items:center;gap:12px;position:relative}
+.header .menu-toggle{display:none}
+.lang-select{width:120px;height:32px;border:1px solid #d9d9d9;border-radius:6px;padding:0 8px;font-size:14px;color:var(--text-2);background:#fff;cursor:pointer;font-family:inherit;outline:none}
+.lang-select:focus-visible{border-color:var(--primary);box-shadow:0 0 0 3px rgba(22,119,255,.12)}
+.user-trigger{display:flex;align-items:center;gap:8px;color:#374151;font-weight:500;cursor:pointer;background:none;border:0;padding:4px 6px;border-radius:8px;font-size:14px}
+.user-trigger:hover{background:#f5f6f8}
+.user-trigger:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.avatar{width:32px;height:32px;border-radius:50%;background:#e9d5ff;color:#7c3aed;display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;flex:none}
+.user-name{font-size:13.5px;white-space:nowrap}
+.av-at{font-weight:800;font-size:16px;line-height:1;letter-spacing:0}
+.user-menu{position:absolute;top:46px;right:0;background:#fff;border-radius:10px;box-shadow:var(--shadow-md);border:1px solid var(--border);padding:6px;min-width:204px;z-index:80;display:none}
+.user-menu.open{display:block;animation:popIn .14s ease}
+.user-menu button{display:flex;width:100%;align-items:center;gap:9px;padding:8px 11px;border:0;background:none;border-radius:7px;font-size:14px;color:var(--text-2);cursor:pointer;text-align:left}
+.user-menu button:hover{background:#f5f6f8}
+.user-menu button svg{color:#8a93a2}
+.user-menu button.danger,.user-menu button.danger svg{color:var(--red)}
+.user-menu-sep{height:1px;background:var(--border-2);margin:4px 2px}
+.content{padding:28px 36px 40px;flex:1;min-width:0}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 16px;border-radius:8px;border:1px solid #d9d9d9;background:#fff;color:var(--text-2);font-size:14px;font-weight:500;cursor:pointer;transition:all .16s ease;white-space:nowrap;user-select:none;line-height:1.2}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 2px 0 rgba(5,145,255,.08)}
+.btn-primary:hover{background:var(--primary-h);border-color:var(--primary-h);color:#fff}
+.btn-primary:active{background:var(--primary-a);border-color:var(--primary-a);color:#fff}
+.btn-default:active{border-color:var(--primary-a);color:var(--primary-a)}
+.btn:disabled,.btn:disabled:hover{background:#f0f2f5;border-color:#e5e9f0;color:#b4bcc8;box-shadow:none;cursor:not-allowed}
+.btn.pill{border-radius:12px;height:32px;padding:0 18px;font-weight:600}
+.btn-sm{height:32px;padding:0 12px;font-size:13.5px}
+.btn-link{border-color:transparent;background:transparent;color:var(--primary);padding:0 8px;font-weight:500}
+.btn-link:hover{background:#f0f7ff;border-color:transparent;color:var(--primary-a)}
+.icon-btn{width:32px;height:32px;border-radius:8px;border:0;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0;transition:background .15s,color .15s}
+.icon-btn:hover{background:#f1f3f6;color:var(--text)}
+.icon-btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.icon-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ---------- page header / stats ---------- */
+.page-head{margin-bottom:18px}
+.page-head h1{margin:0;font-size:32px;font-weight:600;color:#111827;line-height:1.3;letter-spacing:-.2px}
+.page-sub{margin-top:6px;color:var(--muted);font-size:14.5px;line-height:1.55;max-width:780px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.stat-card{appearance:none;text-align:left;font-family:inherit;background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 18px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;cursor:pointer;transition:border-color .16s,box-shadow .16s,transform .16s;position:relative;color:inherit;width:100%}
+.stat-card:hover{border-color:#c6d2e3;box-shadow:var(--shadow-sm);transform:translateY(-1px)}
+.stat-card:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.stat-card.is-active{border-color:var(--primary);box-shadow:0 0 0 3px rgba(22,119,255,.12)}
+.stat-main{min-width:0}
+.stat-label{color:var(--muted);font-size:14px;line-height:1.4;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.stat-value{font-size:28px;font-weight:600;line-height:1.25;margin-top:4px;color:var(--text);font-variant-numeric:tabular-nums}
+.stat-sub{font-size:13px;color:var(--muted-2);margin-top:2px;line-height:1.45}
+.stat-icon{width:38px;height:38px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
+.tone-blue{background:#e6f4ff;color:#1677ff}
+.tone-amber{background:#fff7e6;color:#d46b08}
+.tone-red{background:#fff1f0;color:#cf1322}
+.tone-green{background:#f6ffed;color:#389e0d}
+.val-amber{color:#d46b08!important}
+.val-red{color:#cf1322!important}
+.val-green{color:#2f8a0e!important}
+.stat-link{color:var(--primary);font-weight:500}
+
+/* ---------- banners ---------- */
+.banner{display:flex;align-items:center;gap:11px;border-radius:12px;padding:11px 14px;margin-bottom:16px;font-size:14px;line-height:1.55;border:1px solid}
+.banner-warn{background:#fffbeb;border-color:#fde68a;color:#78350f}
+.banner-warn .b-icon{color:#d97706}
+.banner-info{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}
+.banner-info .b-icon{color:#2563eb}
+.banner .b-icon{flex:none;display:inline-flex}
+.banner-text{flex:1;min-width:0}
+.banner b{font-weight:600}
+.banner .btn{flex:none}
+
+/* ---------- cards & tables ---------- */
+.card{background:#fff;border:1px solid var(--border);border-radius:12px}
+.table-card{margin-top:16px;overflow:hidden}
+.banner-text b{overflow-wrap:anywhere}
+.table-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--border-2)}
+.toolbar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.tabs{display:inline-flex;background:#f3f5f8;border-radius:10px;padding:3px;gap:2px;max-width:100%}
+.tab{appearance:none;border:0;background:transparent;font-family:inherit;font-size:14px;font-weight:500;color:#5b6574;padding:6px 12px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:all .15s}
+.tab:hover{color:var(--text)}
+.tab:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.tab.active{background:#fff;color:var(--text);box-shadow:0 1px 2px rgba(16,24,40,.10);font-weight:600}
+.tab .tab-count{font-size:12.5px;font-weight:600;color:#7d8796;background:rgba(15,23,42,.06);border-radius:9px;padding:1px 6px;line-height:1.5;min-width:22px;text-align:center}
+.tab .tab-count.warn{background:#ffe9c7;color:#b45309}
+.tab .tab-count.danger{background:#ffd9d6;color:#b91c1c}
+.tab.active .tab-count{background:#e8f3ff;color:var(--primary)}
+.tab.active .tab-count.warn{background:#fff0d6;color:#b45309}
+.tab.active .tab-count.danger{background:#ffe4e2;color:#b91c1c}
+.search-box{position:relative;display:flex;align-items:center}
+.search-box>svg{position:absolute;left:10px;color:#9aa3af;pointer-events:none}
+.search-input{width:280px;height:36px;border:1px solid #d9d9d9;border-radius:8px;padding:0 34px 0 34px;font-family:inherit;font-size:14px;color:var(--text);background:#fff;transition:border-color .15s,box-shadow .15s;outline:none;-webkit-appearance:none}
+.search-input::placeholder{color:#a0a7b3}
+.search-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(22,119,255,.12)}
+.search-clear{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:#8a93a2;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.search-clear:hover{background:#eef1f5;color:#374151}
+.table-wrap{overflow-x:auto}
+table.users{width:100%;border-collapse:collapse;min-width:900px}
+.users th{background:#fafbfc;text-align:left;font-size:13px;font-weight:600;color:#5b6574;padding:11px 16px;border-bottom:1px solid var(--border-2);white-space:nowrap;letter-spacing:.1px}
+.users td{padding:13px 16px;border-bottom:1px solid var(--border-2);vertical-align:middle;font-size:14.5px;color:#1f2937}
+.users th:first-child,.users td:first-child{padding-left:20px}
+.users th:last-child,.users td:last-child{padding-right:20px;text-align:right}
+.users tbody tr:last-child td{border-bottom:0}
+.users tbody tr{transition:background .15s}
+.users tbody tr:hover td{background:#fafbfd}
+.users tbody tr.row-expiring td{background:#fffcf5}
+.users tbody tr.row-expiring:hover td{background:#fff7e8}
+.users tbody tr.row-expiring td:first-child{box-shadow:inset 3px 0 0 #faad14}
+.users tbody tr.row-updated td{animation:rowFlash 2.4s ease both}
+@keyframes rowFlash{0%{background:#dff6e6}55%{background:#eaf9ef}100%{background:transparent}}
+.user-cell{display:flex;align-items:center;gap:12px;min-width:0}
+.user-avatar{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex:none;letter-spacing:.2px}
+.ua-0{background:#e0edff;color:#1d4ed8}
+.ua-1{background:#ede9fe;color:#6d28d9}
+.ua-2{background:#ccfbf1;color:#0f766e}
+.ua-3{background:#ffedd5;color:#c2410c}
+.ua-4{background:#fce7f3;color:#be185d}
+.ua-5{background:#dcfce7;color:#15803d}
+.ua-6{background:#e0f2fe;color:#0369a1}
+.ua-7{background:#fef3c7;color:#b45309}
+.u-name{font-weight:600;color:var(--text);font-size:14.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-email{font-size:12.5px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uid{font-family:var(--mono);font-size:13px;color:#5b6574;background:#f5f7fa;border:1px solid #edf0f4;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.plan-name{font-weight:500;color:#1f2937}
+.cell-sub{display:block;font-size:12.5px;color:var(--muted-2);margin-top:2px;font-weight:400}
+.exp-date{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.exp-rel{display:block;font-size:12.5px;margin-top:2px;font-weight:500}
+.rel-expiring{color:#c2410c}
+.rel-expired{color:#cf1322}
+.rel-active{color:#6b7280}
+.tag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid transparent;white-space:nowrap;line-height:1}
+.tag .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.tag-expiring{background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber)}
+.tag-expired{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+.tag-active{background:var(--green-bg);border-color:var(--green-border);color:var(--green)}
+.tag-neutral{background:#f3f5f8;border-color:#e5e8ee;color:#5b6574}
+.tag-sm{height:22px;font-size:12px;padding:0 8px}
+.table-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-top:1px solid var(--border-2);color:var(--muted);font-size:13px;flex-wrap:wrap}
+.pager{display:flex;align-items:center;gap:6px}
+.pager button{width:30px;height:30px;border-radius:7px;border:1px solid #e3e7ee;background:#fff;color:#5b6574;display:inline-flex;align-items:center;justify-content:center;font-family:inherit;font-size:13px;padding:0}
+.pager button.cur{border-color:var(--primary);color:var(--primary);font-weight:600}
+.pager button:disabled{opacity:.45}
+.empty-table{padding:56px 24px;text-align:center}
+.empty-art{width:72px;height:72px;border-radius:50%;background:#f3f6fa;color:#98a5b6;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px}
+.empty-title{font-size:16px;font-weight:600;color:var(--text)}
+.empty-text{font-size:14px;color:var(--muted);margin-top:5px;line-height:1.6}
+.empty-actions{margin-top:14px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+
+/* ---------- generate page ---------- */
+.gen-card{padding:20px 22px 22px}
+.card-title{font-size:16px;font-weight:600;color:var(--text);margin:0}
+.card-desc{font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.55}
+.gen-form{display:grid;grid-template-columns:minmax(180px,1.1fr) 140px minmax(200px,1.4fr) auto;gap:14px;align-items:end;margin-top:16px}
+.field{min-width:0}
+.field label{display:block;font-size:13.5px;font-weight:500;color:var(--text-2);margin-bottom:6px}
+.field .opt{color:var(--muted-2);font-weight:400;margin-left:4px}
+.input,.select{width:100%;height:38px;border:1px solid #d9d9d9;border-radius:8px;padding:0 12px;font-family:inherit;font-size:14px;color:var(--text);background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+.input::placeholder{color:#a0a7b3}
+.input:focus,.select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(22,119,255,.12)}
+.select{appearance:none;-webkit-appearance:none;padding-right:32px;cursor:pointer}
+.input.invalid,.select.invalid{border-color:var(--red);box-shadow:0 0 0 3px rgba(207,19,34,.10)}
+.select-wrap{position:relative}
+.select-caret{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:#8a93a2;pointer-events:none;display:inline-flex}
+.form-error{margin-top:12px;color:var(--red);font-size:13.5px;display:flex;align-items:center;gap:6px;line-height:1.5}
+.gen-submit{height:38px;padding:0 24px;border-radius:8px}
+.card-head-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 20px;border-bottom:1px solid var(--border-2);flex-wrap:wrap}
+.head-count{font-size:13px;color:var(--muted)}
+.users.gen-table{min-width:820px}
+.row-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.code-chip{font-family:var(--mono);font-size:13px;background:#f5f7fa;border:1px solid #e7ecf2;border-radius:6px;padding:2px 7px;color:#1f2937;white-space:nowrap}
+
+/* ---------- placeholder page ---------- */
+.placeholder-card{padding:44px 28px;text-align:center}
+.placeholder-actions{margin-top:18px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+
+/* ---------- modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:1000;display:flex;align-items:flex-start;justify-content:center;padding:28px 16px;overflow-y:auto;animation:fadeIn .18s ease}
+.modal{width:min(860px,100%);margin:auto;background:#fff;border-radius:14px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;animation:modalIn .2s cubic-bezier(.2,.8,.3,1);outline:none}
+.modal.modal-md{width:min(640px,100%)}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 22px 0 24px}
+.modal-title{font-size:19px;font-weight:600;color:var(--text);margin:0;line-height:1.35;letter-spacing:-.1px}
+.modal-sub{font-size:13.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.modal-close{margin-top:-2px;margin-right:-4px}
+.stepper{display:flex;align-items:center;gap:8px;padding:14px 24px 0;flex-wrap:wrap}
+.step{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:#8a93a2;white-space:nowrap}
+.step-dot{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#eef1f5;color:#8a93a2;border:1px solid #dfe4ec;flex:none;line-height:1}
+.step.active{color:var(--text);font-weight:600}
+.step.active .step-dot{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 0 0 3px rgba(22,119,255,.15)}
+.step.done{color:#5b6574}
+.step.done .step-dot{background:#e6f4ff;border-color:#91caff;color:#0958d9}
+.step-line{flex:1;min-width:14px;max-width:56px;height:1px;background:#e5e9f0}
+.modal-body{padding:16px 24px 8px}
+.modal-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 24px 20px;flex-wrap:wrap}
+.modal-footer .footer-left{display:flex;align-items:center;gap:8px;min-height:1px}
+.modal-footer .footer-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.modal .btn{height:38px;border-radius:9px;padding:0 18px;font-size:14.5px}
+.modal .btn.btn-link{padding:0 10px;border-color:transparent;background:transparent}
+.modal .btn-primary.fixed{min-width:168px}
+.ctx-bar{display:flex;align-items:center;gap:12px;background:#f8fafc;border:1px solid #e7ecf2;border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.ctx-bar .user-avatar{width:40px;height:40px;font-size:14px}
+.ctx-main{min-width:0;flex:1}
+.ctx-name{font-size:15px;font-weight:600;color:var(--text);line-height:1.45;display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}
+.ctx-type{font-weight:500;color:#5b6574;font-size:11.5px;background:#eef2f7;border:1px solid #e3e9f0;border-radius:999px;padding:1px 8px;line-height:1.5;white-space:nowrap}
+.ctx-meta{font-size:13px;color:#5b6574;margin-top:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.6}
+.ctx-meta b{font-weight:600;color:var(--text-2)}
+.ctx-meta .sep{color:#b6bfcc}
+.pick-grid{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);gap:16px;align-items:start}
+.pick-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.pick-title{font-size:14.5px;font-weight:600;margin:0;color:var(--text);display:flex;align-items:center;line-height:1.4}
+.pick-count{font-size:12.5px;color:var(--muted);background:#f3f5f8;border-radius:999px;padding:2px 9px;font-weight:500;white-space:nowrap}
+.filter-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap}
+.chip{appearance:none;border:1px solid #e1e6ee;background:#fff;color:#5b6574;font-family:inherit;font-size:12.5px;font-weight:500;height:28px;padding:0 10px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:all .14s}
+.chip:hover{border-color:#b9c5d6;color:var(--text)}
+.chip:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.chip.active{background:#e6f4ff;border-color:#91caff;color:#0958d9;font-weight:600}
+.pick-search{position:relative;flex:1;min-width:140px}
+.pick-search svg{position:absolute;left:9px;top:9px;color:#9aa3af;pointer-events:none}
+.pick-search input{width:100%;height:32px;border:1px solid #dfe4ec;border-radius:8px;padding:0 10px 0 29px;font-family:inherit;font-size:13px;color:var(--text);outline:none;background:#fff;transition:border-color .15s,box-shadow .15s}
+.pick-search input::placeholder{color:#a0a7b3}
+.pick-search input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(22,119,255,.12)}
+.card-options{display:flex;flex-direction:column;gap:8px;max-height:374px;overflow-y:auto;padding:2px;margin:-2px}
+.card-option{display:flex;align-items:flex-start;gap:10px;border:1.5px solid #e5e9f0;border-radius:11px;padding:11px 12px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s,box-shadow .15s;position:relative}
+.card-option:hover{border-color:#b7c6dc;background:#fbfcfe}
+.card-option.selected{border-color:var(--primary);background:#f5f9ff;box-shadow:0 0 0 3px rgba(22,119,255,.10)}
+.card-option:has(input:focus-visible){outline:2px solid var(--primary);outline-offset:2px}
+.card-option input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.radio-dot{width:18px;height:18px;border-radius:50%;border:2px solid #c3ccd9;background:#fff;flex:none;margin-top:1px;display:inline-flex;align-items:center;justify-content:center;transition:all .15s}
+.card-option.selected .radio-dot{border-color:var(--primary);background:var(--primary)}
+.card-option.selected .radio-dot::after{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+.opt-body{flex:1;min-width:0;display:block}
+.opt-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.opt-plan{font-size:14.5px;font-weight:600;color:var(--text);line-height:1.4}
+.opt-days{font-size:12px;color:#1d63d6;font-weight:600;background:#e8f3ff;border-radius:6px;padding:1px 7px;line-height:1.6;white-space:nowrap}
+.soft-tag{font-size:11.5px;font-weight:600;color:#5b6574;background:#eef1f5;border-radius:6px;padding:1px 6px;line-height:1.6;white-space:nowrap}
+.soft-tag.green{background:#eaf7e3;color:#3f7d1f}
+.soft-tag.amber{background:#fff1d6;color:#b45309}
+.opt-code{display:block;font-family:var(--mono);font-size:13px;color:#374151;margin-top:4px;letter-spacing:.2px;white-space:nowrap}
+.opt-sub{display:block;font-size:12px;color:var(--muted-2);margin-top:2px;line-height:1.45}
+.options-empty{padding:24px 14px;text-align:center;font-size:13.5px;color:var(--muted);border:1px dashed #d9e0ea;border-radius:11px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.summary{background:#f8fafc;border:1px solid #e7ecf2;border-radius:12px;padding:14px 14px 12px}
+.summary h3{font-size:14px;font-weight:600;margin:0 0 8px;color:var(--text);display:flex;align-items:center;line-height:1.4}
+.sum-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:4px 0;font-size:13.5px}
+.sum-row .k{color:var(--muted);flex:none}
+.sum-row .v{color:var(--text-2);font-weight:500;text-align:right;min-width:0}
+.sum-row .v .sub{display:block;font-size:12px;color:var(--muted-2);font-weight:400;margin-top:1px}
+.sum-row .v .sub.red{color:#cf1322}
+.sum-row .v .sub.amber{color:#c2410c}
+.sum-divider{height:1px;background:var(--line);margin:7px 0}
+.sum-empty{border:1px dashed #cfd8e5;border-radius:9px;padding:10px;text-align:center;font-size:12.5px;color:#8a93a2;background:#fff;margin:2px 0}
+.sum-selected{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #dbe6f5;border-radius:9px;padding:8px 10px;margin:2px 0}
+.sum-selected-icon{width:28px;height:28px;border-radius:7px;background:#e8f3ff;color:#1677ff;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.sum-selected-name{font-size:13.5px;font-weight:600;color:var(--text);line-height:1.35}
+.sum-selected-code{font-family:var(--mono);font-size:12px;color:#5b6574;margin-top:1px;line-height:1.4;white-space:nowrap}
+.sum-result{background:#fff;border:1px solid #d6e4ff;border-radius:10px;padding:10px 12px;margin-top:10px}
+.sum-result.is-empty{border-style:dashed;border-color:#d3dbe7;background:#fff}
+.sum-result-label{font-size:11.5px;font-weight:600;letter-spacing:.45px;text-transform:uppercase;color:#6b7a90}
+.sum-result-date{font-size:19px;font-weight:700;color:#0b4fc4;line-height:1.35;margin-top:2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.sum-result-date .plus{font-size:11.5px;font-weight:700;background:#e8f3ff;color:#1668dc;border-radius:999px;padding:2px 8px;line-height:1.5;white-space:nowrap}
+.sum-result.is-empty .sum-result-date{font-size:14.5px;font-weight:600;color:#8a93a2}
+.sum-result-hint{font-size:12.5px;color:#64748b;margin-top:3px;line-height:1.5}
+.sum-note{display:flex;gap:7px;margin-top:10px;font-size:12.5px;line-height:1.55;color:#5b6b82}
+.sum-note svg{flex:none;margin-top:2px;color:#1677ff}
+.confirm-title{font-size:16px;font-weight:600;margin:0;color:var(--text)}
+.confirm-sub{font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.55}
+.confirm-box{border:1px solid #e7ecf2;border-radius:12px;overflow:hidden;margin-top:14px;background:#fff}
+.confirm-sec{padding:12px 14px}
+.confirm-two{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #eef1f5}
+.confirm-two .confirm-sec + .confirm-sec{border-left:1px solid #eef1f5}
+.sec-label{font-size:11.5px;font-weight:600;letter-spacing:.45px;text-transform:uppercase;color:#7b8798;margin-bottom:8px}
+.card-mini{display:flex;align-items:flex-start;gap:10px}
+.card-mini-icon{width:36px;height:36px;border-radius:9px;background:#e8f3ff;color:#1677ff;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.result-line{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:14px;align-items:baseline}
+.result-line .k{color:var(--muted);flex:none}
+.result-line .v{font-weight:600;text-align:right;color:var(--text)}
+.result-line .v s{color:#9aa3af;font-weight:400;margin-right:4px}
+.result-line .v .arrow{color:#9aa3af;margin-right:4px;font-weight:400}
+.result-line .v .new{color:#0b4fc4}
+.alert{display:flex;gap:9px;border-radius:10px;padding:11px 13px;font-size:13.5px;line-height:1.55;margin-top:14px;border:1px solid}
+.alert svg{flex:none;margin-top:2px}
+.alert-info{background:#eff6ff;border-color:#c7defc;color:#1e3a5f}
+.alert-info svg{color:#2563eb}
+.alert-error{background:#fff2f0;border-color:#ffccc7;color:#a8071a}
+.alert-error svg{color:#cf1322}
+.alert b{font-weight:600}
+.loading-spinner{width:15px;height:15px;border:2px solid rgba(255,255,255,.38);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;flex:none}
+.success-wrap{text-align:center;padding:4px 2px 2px;max-width:530px;margin:0 auto}
+.success-icon{width:64px;height:64px;border-radius:50%;background:#eefbf2;color:#16a34a;display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;position:relative;animation:popIn .32s cubic-bezier(.2,.9,.3,1.3) both}
+.success-icon::before{content:"";position:absolute;inset:-7px;border-radius:50%;background:rgba(34,197,94,.09);animation:pulseRing .55s ease-out both}
+.success-title{font-size:19px;font-weight:600;margin:0;color:var(--text)}
+.success-sub{font-size:14px;color:var(--muted);margin-top:5px;line-height:1.6}
+.receipt{margin-top:15px;background:#f8fafc;border:1px solid #e7ecf2;border-radius:12px;padding:4px 14px;text-align:left}
+.receipt-row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;font-size:14px;border-bottom:1px dashed #e1e7ef;align-items:baseline}
+.receipt-row:last-child{border-bottom:0}
+.receipt-row .k{color:var(--muted);flex:none;display:inline-flex;align-items:center}
+.receipt-row .v{font-weight:600;text-align:right;min-width:0;color:var(--text);overflow-wrap:anywhere}
+.receipt-row .v .sub{display:block;font-weight:400;font-size:12.5px;color:var(--muted-2);margin-top:1px;line-height:1.45}
+.receipt-row .v s{color:#9aa3af;font-weight:400;font-size:13px}
+.receipt-row .v .arrow{color:#9aa3af;font-weight:400}
+.receipt-row .v .new-exp{color:#0b4fc4;font-size:15.5px;font-weight:700}
+.success-note{display:flex;gap:8px;text-align:left;margin-top:12px;font-size:13px;line-height:1.55;color:#42536a;background:#f5f9ff;border:1px solid #dbe8fb;border-radius:10px;padding:10px 12px}
+.success-note svg{color:#1677ff;flex:none;margin-top:2px}
+.empty-state{text-align:center;padding:6px 10px 12px;max-width:500px;margin:0 auto}
+.empty-art-lg{width:92px;height:92px;border-radius:50%;background:linear-gradient(180deg,#f4f8fd,#e9f1fc);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px}
+.empty-state h3{font-size:17.5px;font-weight:600;margin:0;color:var(--text);display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap}
+.empty-state p{font-size:14px;color:var(--muted);line-height:1.65;margin:7px 0 0}
+.empty-state p b{color:var(--text-2);font-weight:600;overflow-wrap:anywhere}
+.empty-state p b.ident{white-space:nowrap}
+.how-list{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:15px;font-size:12.5px;color:#5b6b82}
+.how-step{display:inline-flex;align-items:center;gap:5px;background:#f5f8fc;border:1px solid #e3eaf3;border-radius:999px;padding:4px 9px;white-space:nowrap}
+.how-step b{display:inline-flex;width:16px;height:16px;border-radius:50%;background:#dbeafe;color:#1d4ed8;font-size:11px;align-items:center;justify-content:center;font-weight:700;line-height:1;flex:none}
+.how-arrow{color:#b3bfd0;display:inline-flex}
+.vb-table-wrap{overflow-x:auto;border:1px solid #eef1f5;border-radius:10px}
+table.vb-table{min-width:600px}
+.vb-table th,.vb-table td{padding:10px 14px!important;font-size:13.5px}
+.vb-table th:first-child,.vb-table td:first-child{padding-left:14px!important}
+.vb-table th:last-child,.vb-table td:last-child{padding-right:14px!important;text-align:left}
+.vb-table th:nth-child(2),.vb-table td:nth-child(2){width:96px}
+
+/* ---------- design notes ---------- */
+.note-pin{display:none;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#7c3aed;color:#fff;font-size:11px;font-weight:700;line-height:1;flex:none;border:2px solid #fff;box-shadow:0 1px 4px rgba(109,40,217,.42);cursor:pointer;vertical-align:middle;margin-left:6px;padding:0;font-family:inherit;animation:pinPop .2s ease both}
+body.notes-on .note-pin{display:inline-flex}
+.note-pin:focus-visible{outline:2px solid #7c3aed;outline-offset:2px}
+.drawer-mask{position:fixed;inset:0;background:rgba(15,23,42,.28);z-index:940;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.drawer-mask.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(408px,100vw);background:#fff;z-index:950;box-shadow:-12px 0 36px rgba(15,23,42,.16);transform:translateX(102%);transition:transform .24s cubic-bezier(.2,.8,.3,1);display:flex;flex-direction:column;visibility:hidden}
+.drawer.open{transform:none;visibility:visible}
+.drawer-head{padding:18px 16px 14px 22px;border-bottom:1px solid var(--border-2);display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex:none}
+.drawer-title{font-size:17px;font-weight:600;color:var(--text);line-height:1.4}
+.drawer-sub{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+.drawer-body{padding:8px 22px 26px;overflow-y:auto;flex:1}
+.note-item{display:flex;gap:11px;padding:11px 0;border-bottom:1px dashed #edf0f5;border-radius:6px}
+.note-item:last-child{border-bottom:0}
+.note-num{width:22px;height:22px;border-radius:50%;background:#ede9fe;color:#6d28d9;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-top:1px;line-height:1}
+.note-title{font-size:14px;font-weight:600;color:var(--text);line-height:1.45}
+.note-text{font-size:13px;color:#5b6574;line-height:1.65;margin-top:2px}
+.note-item.flash{animation:noteFlash 1.6s ease}
+
+/* ---------- prototype controls ---------- */
+.proto-fab{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:999px;border:1px solid #ddd6fe;background:#f5f3ff;color:#5b21b6;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s;white-space:nowrap;flex:none}
+.proto-icon{display:none;align-items:center;justify-content:center}
+.proto-fab:hover{background:#ede9fe;border-color:#c4b5fd}
+.proto-fab:focus-visible{outline:2px solid #7c3aed;outline-offset:2px}
+.dot-live{width:7px;height:7px;border-radius:50%;background:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.25);flex:none}
+.proto-panel{position:fixed;top:62px;right:20px;z-index:901;width:min(326px,calc(100vw - 24px));background:#fff;border:1px solid #e5e9f0;border-radius:14px;box-shadow:var(--shadow-lg);padding:13px 15px 13px;display:none;max-height:calc(100vh - 96px);overflow-y:auto}
+.proto-panel.open{display:block;animation:modalIn .16s ease}
+.proto-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px}
+.proto-title{font-size:14px;font-weight:700;color:var(--text)}
+.proto-desc{font-size:12.5px;color:var(--muted);line-height:1.55;margin:3px 0 4px}
+.proto-label{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#7b8798;margin:11px 0 6px}
+.scenario-list{display:flex;flex-direction:column;gap:6px}
+.scenario-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:8px 11px;border-radius:9px;border:1px solid #e1e6ee;background:#fff;font-family:inherit;font-size:13.5px;color:#374151;cursor:pointer;text-align:left;font-weight:500;transition:all .14s}
+.scenario-btn:hover{border-color:#b9c5d6;background:#fafbfd}
+.scenario-btn.active{border-color:var(--primary);background:#f4f9ff;color:#0b4fc4;font-weight:600}
+.scenario-btn small{display:block;font-size:11.5px;font-weight:400;color:#7b8798;margin-top:1px;line-height:1.4}
+.scenario-radio{width:16px;height:16px;border-radius:50%;border:1.5px solid #c3ccd9;flex:none;display:inline-flex;align-items:center;justify-content:center;background:#fff}
+.scenario-btn.active .scenario-radio{border-color:var(--primary);background:var(--primary)}
+.scenario-btn.active .scenario-radio::after{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+.proto-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #eef1f5;margin-top:10px}
+.proto-row-title{font-size:13.5px;font-weight:600;color:var(--text);line-height:1.4}
+.proto-row-sub{font-size:12px;color:var(--muted);margin-top:1px;line-height:1.4}
+.switch{position:relative;width:38px;height:22px;border-radius:999px;background:#d5dbe5;border:0;cursor:pointer;transition:background .18s;flex:none;padding:0}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s}
+.switch.on{background:#7c3aed}
+.switch.on::after{transform:translateX(16px)}
+.switch:focus-visible{outline:2px solid #7c3aed;outline-offset:2px}
+.proto-foot{font-size:11.5px;color:#9aa4b2;line-height:1.55;border-top:1px solid #eef1f5;margin-top:10px;padding-top:9px}
+
+/* ---------- toasts ---------- */
+.toasts{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:1300;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(540px,calc(100vw - 24px))}
+.toast{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;box-shadow:0 8px 26px rgba(15,23,42,.18);border:1px solid #e7ecf2;padding:9px 14px;font-size:14px;color:var(--text-2);font-weight:500;animation:toastIn .22s ease both;max-width:100%;line-height:1.45}
+.toast svg{flex:none}
+.toast.success svg{color:#16a34a}
+.toast.info svg{color:#1677ff}
+.toast.error svg{color:#dc2626}
+.toast.leaving{animation:toastOut .2s ease forwards}
+
+/* ---------- animations ---------- */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes pinPop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes toastIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-8px)}}
+@keyframes pulseRing{from{opacity:.9;transform:scale(.8)}to{opacity:0;transform:scale(1.25)}}
+@keyframes noteFlash{0%{background:#f1ebff}100%{background:transparent}}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gen-form{grid-template-columns:1fr 130px}
+  .gen-form .field.remark{grid-column:1/-1}
+  .gen-form .gen-submit{grid-column:1/-1;justify-self:start}
+}
+@media (max-width:1024px){
+  .sider{transform:translateX(-100%);box-shadow:none}
+  .sider.open{transform:none;box-shadow:12px 0 36px rgba(15,23,42,.28)}
+  .sider-mask{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:99}
+  .sider-mask.open{display:block}
+  .main{margin-left:0}
+  .header .menu-toggle{display:inline-flex}
+  .content{padding:20px 18px 36px}
+}
+@media (max-width:760px){
+  .page-head h1{font-size:26px;line-height:1.25}
+  .page-sub{font-size:14px}
+  .table-toolbar{align-items:stretch;padding:12px 14px}
+  .toolbar-left{width:100%}
+  .tabs{width:100%;overflow-x:auto}
+  .tab{flex:1;justify-content:center;padding:6px 9px}
+  .search-box,.search-input{width:100%}
+  .pick-grid{grid-template-columns:1fr}
+  .card-options{max-height:288px}
+  .confirm-two{grid-template-columns:1fr}
+  .confirm-two .confirm-sec + .confirm-sec{border-left:0;border-top:1px solid #eef1f5}
+  .overlay{padding:12px 10px}
+  .modal-head{padding:16px 16px 0 18px}
+  .stepper{padding:12px 18px 0}
+  .modal-body{padding:14px 18px 6px}
+  .modal-footer{padding:12px 18px 16px}
+  .banner{flex-wrap:wrap}
+  .gen-form{grid-template-columns:1fr}
+  .gen-form .field.remark,.gen-form .gen-submit{grid-column:auto}
+  .gen-form .gen-submit{justify-self:stretch}
+  .modal .btn-primary.fixed{min-width:0}
+  .proto-text{display:none}
+  .dot-live{display:none}
+  .proto-icon{display:inline-flex}
+  .proto-fab{padding:0;width:32px;justify-content:center}
+  .proto-panel{top:58px;right:12px}
+  .user-name{display:none}
+  .banner{position:relative;align-items:flex-start;padding-right:10px}
+  .banner .b-icon{margin-top:2px}
+  .banner .banner-text{flex:1 1 calc(100% - 34px);padding-right:20px}
+  .banner > .btn{width:100%;margin-top:2px}
+  .banner > .icon-btn{position:absolute;top:7px;right:7px}
+}
+@media (max-width:520px){
+  .content{padding:16px 12px 30px}
+  .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+  .tab{justify-content:center;min-width:0;padding:7px 6px}
+  .stats{gap:10px}
+  .stat-card{padding:12px;border-radius:11px;gap:6px}
+  .stat-value{font-size:24px}
+  .stat-icon{width:30px;height:30px;border-radius:8px}
+  .stat-icon svg{width:16px;height:16px}
+  .stat-label{font-size:12.5px}
+  .stat-sub{font-size:11.5px}
+  .users th:first-child,.users td:first-child{padding-left:14px}
+  .users th:last-child,.users td:last-child{padding-right:14px}
+  .modal-title{font-size:17px}
+  .modal-sub{font-size:13px}
+  .step{font-size:12.5px;gap:6px}
+  .step-dot{width:20px;height:20px;font-size:11px}
+  .modal-footer .footer-right{flex:1;justify-content:flex-end}
+  .success-title{font-size:17.5px}
+  .sum-result-date{font-size:17.5px}
+  .proto-panel{top:58px;right:12px}
+  .toasts{top:10px}
+  .ctx-bar{padding:10px 11px;gap:10px}
+  .ctx-name{font-size:14px}
+  .how-arrow{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sider-mask" id="siderMask" data-action="close-sider"></div>
+  <aside class="sider" id="sider" aria-label="Main navigation"></aside>
+  <div class="main">
+    <header class="header">
+      <div class="header-left">
+        <button class="icon-btn menu-toggle" type="button" data-action="toggle-sider" aria-label="Open navigation">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+        </button>
+        <button class="proto-fab" type="button" data-action="toggle-controls" aria-expanded="false" aria-controls="protoPanel" aria-label="Prototype controls (prototype only, not part of the product design)" title="Prototype-only controls — not part of the product design">
+          <span class="dot-live" aria-hidden="true"></span><span class="proto-text">Prototype controls</span>
+          <span class="proto-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg></span>
+        </button>
+      </div>
+      <div class="header-right">
+        <select class="lang-select" id="langSelect" aria-label="Language">
+          <option value="en" selected>English</option>
+          <option value="pt">Português</option>
+        </select>
+        <button class="user-trigger" type="button" data-action="toggle-user-menu" aria-haspopup="menu" aria-expanded="false">
+          <span class="avatar" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9 5 4h14l1.5 5"/><path d="M4.5 9v10.5h15V9"/><path d="M9.5 19.5V14h5v5.5"/></svg></span>
+          <span class="user-name">devin@tvcinema.store</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="user-menu" id="userMenu" role="menu">
+          <button type="button" role="menuitem" data-action="user-menu-item" data-item="Profile">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Profile
+          </button>
+          <button type="button" role="menuitem" data-action="user-menu-item" data-item="Account & Security">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+            Account &amp; Security
+          </button>
+          <div class="user-menu-sep"></div>
+          <button type="button" role="menuitem" class="danger" data-action="user-menu-item" data-item="Logout">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+            Logout
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="content" id="page"></main>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+
+<div class="drawer-mask" id="drawerMask" data-action="close-notes-mask"></div>
+<aside class="drawer" id="notesDrawer" aria-label="Design notes" aria-hidden="true">
+  <div class="drawer-head">
+    <div>
+      <div class="drawer-title">Design notes</div>
+      <div class="drawer-sub">Direct recharge for expiring users — the reasoning behind each decision.</div>
+    </div>
+    <button class="icon-btn" type="button" data-action="close-notes" aria-label="Close design notes">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="notesList"></div>
+</aside>
+
+<div class="proto-panel" id="protoPanel" role="region" aria-label="Prototype controls"></div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* =========================================================
+   Constants & helpers
+   ========================================================= */
+var DAY = 86400000;
+var EXPIRING_DAYS = 7;
+var PLANS = {
+  m1:  { id:'m1',  name:'1 Month',  days:30  },
+  m3:  { id:'m3',  name:'3 Months', days:90  },
+  m6:  { id:'m6',  name:'6 Months', days:180 },
+  m12: { id:'m12', name:'12 Months',days:365 }
+};
+var PLAN_ORDER = ['m1','m3','m6','m12'];
+var STATUS_LABEL = { expiring:'Expiring soon', expired:'Expired', active:'Active' };
+var PAGES = {
+  dashboard:    { title:'Dashboard' },
+  users:        { title:'My Users' },
+  agents:       { title:'Agent Management' },
+  generate:     { title:'Generate Cards', parent:'cards' },
+  batches:      { title:'Card Batches',   parent:'cards' },
+  cardsearch:   { title:'Card Search',    parent:'cards' },
+  inbound:      { title:'Purchase Record',parent:'records' },
+  distribution: { title:'Sales Record',   parent:'records' }
+};
+
+var ICON = {
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  alert:'<path d="M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  chevronDown:'<path d="m6 9 6 6 6-6"/>',
+  chevronRight:'<path d="m9 6 6 6-6 6"/>',
+  arrowRight:'<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+  arrowLeft:'<path d="M19 12H5"/><path d="m11 18-6-6 6-6"/>',
+  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  refresh:'<path d="M3 12a9 9 0 0 1 15.5-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.4L3 16"/><path d="M3 21v-5h5"/>',
+  sliders:'<path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>'
+};
+
+function svg(name, size, cls){
+  size = size || 18;
+  return '<svg' + (cls ? ' class="' + cls + '"' : '') + ' width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON[name] || '') + '</svg>';
+}
+function esc(value){
+  return String(value == null ? '' : value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function fmtPhone(value){
+  var d = String(value == null ? '' : value).replace(/\D/g, '');
+  if (d.length === 13 && d.indexOf('55') === 0) d = d.slice(2);
+  if (d.length !== 11) return String(value == null ? '' : value);
+  return '+55 (' + d.slice(0,2) + ') ' + d.slice(2,7) + '-' + d.slice(7);
+}
+function userIdent(u){ return u.email ? u.email : fmtPhone(u.phone); }
+function userTypeLabel(u){ return u.email ? 'Email' : 'Brazil mobile'; }
+function userAvatarHTML(u, extraCls){
+  var glyph = u.email
+    ? '<span class="av-at">@</span>'
+    : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>';
+  return '<span class="user-avatar ' + u.avatar + (extraCls ? ' ' + extraCls : '') + '" aria-hidden="true">' + glyph + '</span>';
+}
+function fmtDate(ts){
+  return new Intl.DateTimeFormat('en-US', { month:'short', day:'numeric', year:'numeric' }).format(new Date(ts));
+}
+function startOfDay(ts){ var d = new Date(ts); d.setHours(0,0,0,0); return d.getTime(); }
+function endOfDay(ts){ var d = new Date(ts); d.setHours(23,59,59,0); return d.getTime(); }
+function dayOffset(ts){ return Math.round((startOfDay(ts) - startOfDay(Date.now())) / DAY); }
+function pin(n){
+  return '<button type="button" class="note-pin" data-action="open-note" data-note="' + n + '" aria-label="Design note ' + n + '">' + n + '</button>';
+}
+function pinSpan(n){
+  return '<span class="note-pin" role="button" tabindex="0" data-action="open-note" data-note="' + n + '" aria-label="Design note ' + n + '">' + n + '</span>';
+}
+
+/* =========================================================
+   Seed data & status rules
+   ========================================================= */
+var SEED_USERS = [
+  { id:'102938', email:'conta.tvbox@gmail.com',        planId:'m1',  offset:2,  avatar:'ua-0' },
+  { id:'102941', phone:'5511987421039',                planId:'m3',  offset:5,  avatar:'ua-4' },
+  { id:'102955', email:'assinante.familia@outlook.com',planId:'m1',  offset:6,  avatar:'ua-2' },
+  { id:'102907', phone:'5521996142287',                planId:'m1',  offset:-1, avatar:'ua-3' },
+  { id:'102884', email:'play.casa@hotmail.com',        planId:'m3',  offset:-4, avatar:'ua-1' },
+  { id:'102961', phone:'5547991356702',                planId:'m1',  offset:18, avatar:'ua-6' },
+  { id:'102970', email:'cliente.plus@icloud.com',      planId:'m6',  offset:34, avatar:'ua-5' },
+  { id:'102978', phone:'5585988724415',                planId:'m12', offset:58, avatar:'ua-7' }
+];
+
+var NOTES = [
+  { t:'A visible entry with a live count', d:'“My Users” sits right under Dashboard in the reseller sidebar. The amber badge shows how many users expire within 7 days, so renewal work is visible from any page without hunting for it.' },
+  { t:'Stat cards double as filters and stock awareness', d:'The top row answers the two questions a reseller has: who needs attention, and do I have a card to recharge them with? “Available cards” exposes zero inventory before the reseller opens a modal, and leads straight to Generate Cards.' },
+  { t:'Expiring soon = within 7 days', d:'Users are split into Expiring soon (≤ 7 days), Expired, and Active. The page opens on “All users”, sorted by urgency — expiring first, then expired, then active — so the next action is always at the top.' },
+  { t:'Row-level Recharge keeps the user in context', d:'The reseller never copies a user ID into another screen. Each row carries one clear primary action, and expiring rows are tinted with an amber edge so they scan faster than the rest of the list.' },
+  { t:'Warn about zero inventory before the click', d:'When there are no unused cards and users need attention, an inline banner says so and links to Generate Cards. The modal still guards the same rule, but the reseller is not walked into a dead end.' },
+  { t:'Confirm who is being recharged', d:'Every step of the modal repeats the target user: avatar, email or phone, ID, current plan, expiry date and a live status tag. Direct recharge is irreversible, so identity is never left to memory.' },
+  { t:'Only unused cards, with masked codes', d:'The picker lists unused cards only, prioritising the card that matches the user’s current plan. Codes are masked because the card is being applied, not delivered — there is nothing to copy or forward. Plan changes are allowed but labelled “Plan change”.' },
+  { t:'Preview the outcome before committing', d:'Selecting a card updates “After recharge” instantly: new plan, new expiry and days added. Expired users start from today; active users extend from their current expiry. “Same plan” versus “Plan change” is explicit.' },
+  { t:'Empty state routes to Generate Cards', d:'When no unused card exists, the modal explains the block in plain words and offers one primary action: Go to Generate Cards. The pending user is remembered, so a banner on Generate Cards lets the reseller continue the recharge as soon as a card exists.' },
+  { t:'Confirm with consequences spelled out', d:'The review step restates the before → after expiry and warns that the card is consumed immediately, bound to this user, and cannot be reused. Confirm is the only primary action and locks while processing.' },
+  { t:'A receipt that ties card, user and dates together', d:'Success shows the audit trail — old expiry → new expiry, days added, masked card, “Marked as Used”. The used card leaves the picker, the Available cards count drops, the user’s status recalculates, and the sidebar badge updates.' },
+  { t:'Identify users by email or Brazilian mobile — no names', d:'Each user is shown by the contact the reseller already has: an email address or a Brazilian mobile number in +55 (DDD) 9XXXX-XXXX format. No personal names are stored or displayed; the avatar shows an @ or a phone glyph. Search matches email, phone (formatted or digits only) and user ID.' }
+];
+
+/* =========================================================
+   State
+   ========================================================= */
+function emptyRecharge(){
+  return { step:1, userId:null, cardId:null, loading:false, result:null, error:'' };
+}
+var state = {
+  page:'users',
+  users:[], batches:[], cards:[], seq:0, cardSeq:0,
+  scenario:0,
+  tab:'all', search:'',
+  modal:null, viewBatchId:null, recharge:emptyRecharge(),
+  pendingUserId:null, openerUserId:null,
+  cFilter:'all', cSearch:'',
+  gen:{ planId:'', qty:'1', remark:'', error:'', errorType:'' },
+  lastRecharged:null,
+  openSubs:new Set(),
+  siderOpen:false, controlsOpen:false,
+  notesOn:false, notesOpen:false
+};
+
+function userById(id){ for (var i=0;i<state.users.length;i++){ if (state.users[i].id === String(id)) return state.users[i]; } return null; }
+function availableCards(){ return state.cards.filter(function(c){ return c.status === 'UNUSED'; }); }
+function statusOf(u){
+  if (u.expiresAt <= Date.now()) return 'expired';
+  return dayOffset(u.expiresAt) <= EXPIRING_DAYS ? 'expiring' : 'active';
+}
+function relText(ts, status){
+  var d = dayOffset(ts);
+  if (status === 'expired'){
+    var n = Math.abs(d);
+    if (n === 0) return 'Expired today';
+    return 'Expired ' + n + ' day' + (n === 1 ? '' : 's') + ' ago';
+  }
+  if (d <= 0) return 'Expires today';
+  return 'in ' + d + ' day' + (d === 1 ? '' : 's');
+}
+function counts(){
+  var c = { all:state.users.length, expiring:0, expired:0, active:0 };
+  state.users.forEach(function(u){ c[statusOf(u)] += 1; });
+  return c;
+}
+function rankOf(status){ return status === 'expiring' ? 0 : status === 'expired' ? 1 : 2; }
+function sortUsers(list){
+  return list.slice().sort(function(a,b){
+    var sa = statusOf(a), sb = statusOf(b);
+    if (rankOf(sa) !== rankOf(sb)) return rankOf(sa) - rankOf(sb);
+    if (sa === 'expired') return b.expiresAt - a.expiresAt;
+    return a.expiresAt - b.expiresAt;
+  });
+}
+function visibleUsers(){
+  var q = state.search.trim().toLowerCase();
+  var digits = q.replace(/\D/g, '');
+  var list = state.users.filter(function(u){
+    if (state.tab !== 'all' && statusOf(u) !== state.tab) return false;
+    if (!q) return true;
+    if (userIdent(u).toLowerCase().indexOf(q) !== -1) return true;
+    if (u.phone && digits && u.phone.indexOf(digits) !== -1) return true;
+    return u.id.indexOf(q) !== -1;
+  });
+  return sortUsers(list);
+}
+
+/* =========================================================
+   Data mutations (simulated backend)
+   ========================================================= */
+function rand4(){
+  var alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = '';
+  for (var i=0;i<4;i++) s += alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+  return s;
+}
+function makeCode(){
+  var code;
+  do { code = 'TVC-' + rand4() + '-' + rand4() + '-' + rand4(); }
+  while (state.cards.some(function(c){ return c.code === code; }));
+  return code;
+}
+function maskCode(code){
+  var p = String(code).split('-');
+  return p[0] + '-' + p[1] + '-••••-' + p[3];
+}
+function createBatch(planId, qty, remark, createdOverride){
+  state.seq += 1;
+  var createdAt = createdOverride || Date.now();
+  var d = new Date(createdAt);
+  var ymd = '' + d.getFullYear() + String(d.getMonth() + 1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
+  var batchNo = 'B' + ymd + '-' + String(state.seq).padStart(2,'0');
+  var batch = { id:'batch-' + state.seq, batchNo:batchNo, planId:planId, qty:qty, remark:remark || '', createdAt:createdAt, status:'ACTIVE' };
+  state.batches.unshift(batch);
+  for (var i=0;i<qty;i++){
+    state.cardSeq += 1;
+    state.cards.push({
+      id:'card-' + state.cardSeq + '-' + rand4().toLowerCase(),
+      code:makeCode(), planId:planId, batchId:batch.id, batchNo:batchNo,
+      status:'UNUSED', createdAt:createdAt, usedBy:null, usedAt:null
+    });
+  }
+  return batch;
+}
+function seedCards(n){
+  var now = Date.now();
+  var spec = n === 2 ? [['m1',1],['m3',1]] : [['m1',2],['m3',1],['m6',1]];
+  spec.forEach(function(item, idx){
+    createBatch(item[0], item[1], 'Demo inventory', now - (spec.length - idx) * 45 * 60000);
+  });
+}
+function resetData(scenario){
+  var base = Date.now();
+  state.scenario = scenario;
+  state.users = SEED_USERS.map(function(s){
+    return { id:s.id, email:s.email || null, phone:s.phone || null, planId:s.planId, avatar:s.avatar, expiresAt:endOfDay(base + s.offset * DAY), lastRecharge:null };
+  });
+  state.batches = [];
+  state.cards = [];
+  state.seq = 0;
+  state.cardSeq = 0;
+  state.tab = 'all';
+  state.search = '';
+  state.cFilter = 'all';
+  state.cSearch = '';
+  state.lastRecharged = null;
+  state.pendingUserId = null;
+  state.gen = { planId:'', qty:'1', remark:'', error:'', errorType:'' };
+  if (scenario > 0) seedCards(scenario);
+}
+function computeRecharge(u, card){
+  var plan = PLANS[card.planId];
+  var now = Date.now();
+  var expired = u.expiresAt <= now;
+  var base = Math.max(now, u.expiresAt);
+  return {
+    plan:plan,
+    oldPlan:PLANS[u.planId],
+    next:base + plan.days * DAY,
+    expired:expired,
+    extendFromNow:expired,
+    planChanged:u.planId !== card.planId
+  };
+}
+
+/* =========================================================
+   Toasts
+   ========================================================= */
+function toast(message, type){
+  type = type || 'success';
+  var root = document.getElementById('toasts');
+  var el = document.createElement('div');
+  el.className = 'toast ' + type;
+  var iconName = type === 'success' ? 'check' : type === 'error' ? 'alert' : 'info';
+  el.innerHTML = svg(iconName, 17) + '<span>' + esc(message) + '</span>';
+  root.appendChild(el);
+  setTimeout(function(){
+    el.classList.add('leaving');
+    setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 220);
+  }, 2800);
+}
+
+/* =========================================================
+   Sidebar / shell
+   ========================================================= */
+function syncSider(){
+  var sider = document.getElementById('sider');
+  var mask = document.getElementById('siderMask');
+  sider.classList.toggle('open', !!state.siderOpen);
+  mask.classList.toggle('open', !!state.siderOpen);
+}
+function menuBtn(page, label, extra){
+  return '<button type="button" class="menu-item ' + (state.page === page ? 'active' : '') + '" data-action="nav" data-nav="' + page + '">' +
+    '<span class="menu-label">' + label + '</span>' + (extra || '') + '</button>';
+}
+function subGroup(key, label, childrenHTML){
+  var open = state.openSubs.has(key);
+  return '<button type="button" class="menu-item sub-toggle ' + (open ? 'open' : '') + '" data-action="toggle-sub" data-sub="' + key + '" aria-expanded="' + open + '">' +
+      '<span class="menu-label">' + label + '</span><span class="menu-caret">' + svg('chevronRight', 16) + '</span></button>' +
+    '<div class="submenu ' + (open ? 'open' : '') + '">' + childrenHTML + '</div>';
+}
+function renderSider(){
+  var c = counts();
+  var myUsersExtra = pinSpan(1) + (c.expiring > 0 ? '<span class="menu-badge" title="' + c.expiring + ' users expiring soon">' + c.expiring + '</span>' : '');
+  var html = '<div class="brand">TradeHub</div>' +
+    '<nav class="sider-nav" aria-label="Sidebar">' +
+      menuBtn('dashboard', 'Dashboard') +
+      menuBtn('users', 'My Users', myUsersExtra) +
+      menuBtn('agents', 'Agent Management') +
+      subGroup('records', 'Records', menuBtn('inbound','Purchase Record') + menuBtn('distribution','Sales Record')) +
+      subGroup('cards', 'Cards', menuBtn('generate','Generate Cards') + menuBtn('batches','Card Batches') + menuBtn('cardsearch','Card Search')) +
+    '</nav>';
+  document.getElementById('sider').innerHTML = html;
+  syncSider();
+}
+
+function navigate(page){
+  if (!PAGES[page]) page = 'users';
+  state.page = page;
+  state.siderOpen = false;
+  state.openerUserId = null;
+  var meta = PAGES[page];
+  if (meta.parent) state.openSubs.add(meta.parent);
+  if (page === 'users') state.pendingUserId = null;
+  renderSider();
+  renderPage();
+  closeUserMenu();
+  window.scrollTo(0, 0);
+}
+
+/* =========================================================
+   My Users page
+   ========================================================= */
+function statCards(c, avail){
+  var need = c.expiring + c.expired;
+  function card(o){
+    return '<button type="button" class="stat-card ' + (o.active ? 'is-active' : '') + '" data-action="' + o.action + '">' +
+      '<span class="stat-main">' +
+        '<span class="stat-label">' + o.label + (o.pin || '') + '</span>' +
+        '<span class="stat-value ' + (o.valCls || '') + '" style="display:block">' + o.value + '</span>' +
+        '<span class="stat-sub" style="display:block">' + o.sub + '</span>' +
+      '</span>' +
+      '<span class="stat-icon ' + o.tone + '">' + svg(o.icon, 19) + '</span>' +
+    '</button>';
+  }
+  return '<div class="stats" aria-label="Overview">' +
+    card({ action:'stat-all', label:'Total users', value:c.all, sub:(need > 0 ? need + ' need' + (need === 1 ? 's' : '') + ' attention' : 'All users active'), icon:'users', tone:'tone-blue', active:state.tab === 'all' }) +
+    card({ action:'stat-expiring', label:'Expiring soon', value:c.expiring, sub:'Within 7 days', icon:'clock', tone:(c.expiring > 0 ? 'tone-amber' : 'tone-blue'), valCls:(c.expiring > 0 ? 'val-amber' : ''), active:state.tab === 'expiring' }) +
+    card({ action:'stat-expired', label:'Expired', value:c.expired, sub:'Service has ended', icon:'alert', tone:(c.expired > 0 ? 'tone-red' : 'tone-blue'), valCls:(c.expired > 0 ? 'val-red' : ''), active:state.tab === 'expired' }) +
+    card({ action:'stat-available', label:'Available cards', value:avail, sub:(avail === 0 ? 'None yet · <span class="stat-link">Generate cards</span>' : 'Unused cards ready to apply'), icon:'card', tone:(avail === 0 ? 'tone-amber' : 'tone-green'), valCls:(avail === 0 ? 'val-amber' : 'val-green'), pin:pinSpan(2) }) +
+  '</div>';
+}
+function tabBtn(key, label, n, cls){
+  return '<button type="button" class="tab ' + (state.tab === key ? 'active' : '') + '" role="tab" aria-selected="' + (state.tab === key) + '" aria-controls="usersList" data-action="set-tab" data-tab="' + key + '">' +
+    label + '<span class="tab-count ' + (cls || '') + '">' + n + '</span></button>';
+}
+function userRowHTML(u){
+  var st = statusOf(u);
+  var plan = PLANS[u.planId];
+  var rel = relText(u.expiresAt, st);
+  var cls = [];
+  if (st === 'expiring') cls.push('row-expiring');
+  if (state.lastRecharged === u.id) cls.push('row-updated');
+  var btnCls = st === 'active' ? 'btn btn-default pill' : 'btn btn-primary pill';
+  return '<tr class="' + cls.join(' ') + '" data-user="' + u.id + '">' +
+    '<td><div class="user-cell">' + userAvatarHTML(u) +
+      '<div style="min-width:0"><div class="u-name">' + esc(userIdent(u)) + '</div><div class="u-email">' + userTypeLabel(u) + '</div></div></div></td>' +
+    '<td><span class="uid">' + u.id + '</span></td>' +
+    '<td><span class="plan-name">' + plan.name + '</span><span class="cell-sub">' + plan.days + ' days</span></td>' +
+    '<td><span class="exp-date">' + fmtDate(u.expiresAt) + '</span><span class="exp-rel rel-' + st + '">' + rel + '</span></td>' +
+    '<td><span class="tag tag-' + st + '"><span class="dot"></span>' + STATUS_LABEL[st] + '</span></td>' +
+    '<td><button type="button" class="' + btnCls + '" data-action="open-recharge" data-user="' + u.id + '">Recharge</button></td>' +
+  '</tr>';
+}
+function usersListHTML(){
+  var list = visibleUsers();
+  var q = state.search.trim();
+  if (!list.length){
+    var title = 'No users in this view';
+    var text = 'Try a different filter.';
+    if (q){
+      title = 'No users match your search';
+      text = 'Nothing found for “' + esc(q) + '”. Check the spelling or clear the search.';
+    } else if (state.tab === 'expiring'){
+      title = 'No users expiring in the next 7 days';
+      text = 'You are all caught up. Users will appear here as soon as their service is within 7 days of expiry.';
+    } else if (state.tab === 'expired'){
+      title = 'No expired users';
+      text = 'All users linked to your account have active service.';
+    } else if (state.tab === 'active'){
+      title = 'No active users';
+      text = 'Users with more than 7 days of service left will appear here.';
+    }
+    var hasFilter = q || state.tab !== 'all';
+    return '<div class="empty-table"><div class="empty-art">' + svg(q ? 'search' : 'check', 28) + '</div>' +
+      '<div class="empty-title">' + title + '</div><div class="empty-text">' + text + '</div>' +
+      (hasFilter ? '<div class="empty-actions"><button type="button" class="btn btn-default btn-sm" data-action="clear-filters">Clear filters</button></div>' : '') +
+    '</div>';
+  }
+  return '<div class="table-wrap"><table class="users">' +
+    '<thead><tr><th>User (email / phone) ' + pin(12) + '</th><th>User ID</th><th>Plan</th><th>Expires at</th><th>Status</th><th>Action ' + pin(4) + '</th></tr></thead>' +
+    '<tbody>' + list.map(userRowHTML).join('') + '</tbody></table></div>' +
+    '<div class="table-footer"><span>Showing ' + list.length + ' of ' + state.users.length + ' user' + (state.users.length === 1 ? '' : 's') + '</span>' +
+      '<div class="pager" aria-label="Pagination">' +
+        '<button type="button" aria-label="Previous page" disabled>' + svg('arrowLeft', 14) + '</button>' +
+        '<button type="button" class="cur" aria-current="page" aria-label="Page 1">1</button>' +
+        '<button type="button" aria-label="Next page" disabled>' + svg('arrowRight', 14) + '</button>' +
+      '</div>' +
+    '</div>';
+}
+function usersHTML(){
+  var c = counts();
+  var avail = availableCards().length;
+  var need = c.expiring + c.expired;
+  var banner = '';
+  if (avail === 0 && need > 0){
+    banner = '<div class="banner banner-warn">' +
+      '<span class="b-icon">' + svg('alert', 18) + '</span>' +
+      '<div class="banner-text"><b>No unused recharge cards.</b> ' + need + ' user' + (need === 1 ? ' is' : 's are') + ' expiring or expired. Generate cards first, then recharge them directly from this page. ' + pin(5) + '</div>' +
+      '<button type="button" class="btn btn-default btn-sm" data-action="nav" data-nav="generate">Generate Cards ' + svg('arrowRight', 15) + '</button>' +
+    '</div>';
+  }
+  return '<div class="page">' +
+    '<div class="page-head"><h1>My Users</h1></div>' +
+    statCards(c, avail) +
+    banner +
+    '<div class="card table-card">' +
+      '<div class="table-toolbar">' +
+        '<div class="toolbar-left">' +
+          '<div class="tabs" role="tablist" aria-label="Filter users">' +
+            tabBtn('all','All users', c.all, '') +
+            tabBtn('expiring','Expiring soon', c.expiring, c.expiring ? 'warn' : '') +
+            tabBtn('expired','Expired', c.expired, c.expired ? 'danger' : '') +
+            tabBtn('active','Active', c.active, '') +
+          '</div>' + pin(3) +
+        '</div>' +
+        '<div class="search-box">' + svg('search', 16) +
+          '<input id="userSearch" class="search-input" type="text" placeholder="Search email, phone or user ID" value="' + esc(state.search) + '" autocomplete="off" aria-label="Search users" />' +
+          '<button type="button" class="search-clear" id="searchClear" data-action="clear-search" aria-label="Clear search" style="' + (state.search ? '' : 'display:none') + '">' + svg('x', 14) + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div id="usersList">' + usersListHTML() + '</div>' +
+    '</div>' +
+  '</div>';
+}
+function updateUsersList(){
+  var el = document.getElementById('usersList');
+  if (el) el.innerHTML = usersListHTML();
+}
+
+/* =========================================================
+   Generate Cards page
+   ========================================================= */
+function genTableHTML(){
+  if (!state.batches.length){
+    return '<div class="empty-table" style="padding:38px 20px">' +
+      '<div class="empty-art">' + svg('card', 26) + '</div>' +
+      '<div class="empty-title">No card batches yet</div>' +
+      '<div class="empty-text">Generate your first batch above. New cards become available on My Users immediately.</div>' +
+    '</div>';
+  }
+  var rows = state.batches.map(function(b){
+    var plan = PLANS[b.planId];
+    var used = state.cards.filter(function(c){ return c.batchId === b.id && c.status === 'USED'; }).length;
+    var unused = Math.max(b.qty - used, 0);
+    return '<tr>' +
+      '<td><span class="code-chip">' + b.batchNo + '</span></td>' +
+      '<td><span class="plan-name">' + plan.name + '</span><span class="cell-sub">' + plan.days + ' days</span></td>' +
+      '<td>' + b.qty + '</td><td>' + used + '</td><td>' + unused + '</td>' +
+      '<td><span class="tag tag-active"><span class="dot"></span>Active</span></td>' +
+      '<td><div class="row-actions">' +
+        '<button type="button" class="btn btn-default pill" data-action="view-batch" data-batch="' + b.id + '">View cards</button>' +
+        '<button type="button" class="btn btn-default pill" data-action="export-batch" data-batch="' + b.id + '">Export</button>' +
+      '</div></td>' +
+    '</tr>';
+  }).join('');
+  return '<div class="table-wrap"><table class="users gen-table">' +
+    '<thead><tr><th>Batch No</th><th>Plan</th><th>Quantity</th><th>Used</th><th>Unused</th><th>Status</th><th>Action</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody></table></div>';
+}
+function generateHTML(){
+  var pending = state.pendingUserId ? userById(state.pendingUserId) : null;
+  var avail = availableCards().length;
+  var pendingBanner = '';
+  if (pending){
+    var ready = avail > 0;
+    pendingBanner = '<div class="banner banner-info">' +
+      '<span class="b-icon">' + svg('info', 18) + '</span>' +
+      '<div class="banner-text"><b>Recharge pending for ' + esc(userIdent(pending)) + '.</b> ' +
+        (ready ? 'A recharge card is ready. Continue to apply it to this user’s account.'
+               : 'Generate at least one recharge card, then continue the recharge for this user.') +
+      '</div>' +
+      '<button type="button" class="btn ' + (ready ? 'btn-primary' : 'btn-default') + ' btn-sm" data-action="continue-pending" ' + (ready ? '' : 'disabled') + '>' +
+        (ready ? 'Continue recharge ' + svg('arrowRight', 15) : 'Generate a card first') +
+      '</button>' +
+      '<button type="button" class="icon-btn" data-action="dismiss-pending" aria-label="Dismiss pending recharge">' + svg('x', 16) + '</button>' +
+    '</div>';
+  }
+  var err = state.gen.error;
+  var planOpts = '<option value="">Select plan</option>' + PLAN_ORDER.map(function(id){
+    var p = PLANS[id];
+    return '<option value="' + id + '" ' + (state.gen.planId === id ? 'selected' : '') + '>' + p.name + ' · ' + p.days + ' days</option>';
+  }).join('');
+  return '<div class="page">' +
+    '<div class="page-head"><h1>Generate Cards</h1>' +
+      '<p class="page-sub">Create recharge cards from your available stock. Every unused card you generate here can be applied directly to a user on My Users.</p></div>' +
+    pendingBanner +
+    '<div class="card gen-card">' +
+      '<h3 class="card-title">Create a card batch</h3>' +
+      '<p class="card-desc">Pick a plan and quantity. Cards are generated as unused and become selectable in the direct recharge picker.</p>' +
+      '<form id="generateForm" novalidate autocomplete="off">' +
+        '<div class="gen-form">' +
+          '<div class="field"><label for="genPlan">Plan</label><div class="select-wrap">' +
+            '<select id="genPlan" class="select ' + (state.gen.errorType === 'plan' ? 'invalid' : '') + '">' + planOpts + '</select>' +
+            '<span class="select-caret">' + svg('chevronDown', 16) + '</span></div></div>' +
+          '<div class="field"><label for="genQty">Quantity</label>' +
+            '<input id="genQty" class="input ' + (state.gen.errorType === 'qty' ? 'invalid' : '') + '" type="number" min="1" max="50" step="1" inputmode="numeric" value="' + esc(state.gen.qty) + '" /></div>' +
+          '<div class="field remark"><label for="genRemark">Remark <span class="opt">Optional</span></label>' +
+            '<input id="genRemark" class="input" type="text" maxlength="40" placeholder="e.g. December stock" value="' + esc(state.gen.remark) + '" /></div>' +
+          '<button type="submit" class="btn btn-primary gen-submit">Generate</button>' +
+        '</div>' +
+        (err ? '<div class="form-error" id="genError" role="alert">' + svg('alert', 15) + '<span>' + esc(err) + '</span></div>' : '') +
+      '</form>' +
+    '</div>' +
+    '<div class="card table-card">' +
+      '<div class="card-head-row"><h3 class="card-title">Card Batches</h3>' +
+        '<span class="head-count">' + state.batches.length + ' batch' + (state.batches.length === 1 ? '' : 'es') + ' · ' + avail + ' unused card' + (avail === 1 ? '' : 's') + '</span></div>' +
+      genTableHTML() +
+    '</div>' +
+  '</div>';
+}
+function placeholderHTML(meta){
+  return '<div class="page"><div class="page-head"><h1>' + meta.title + '</h1></div>' +
+    '<div class="card placeholder-card">' +
+      '<div class="empty-art">' + svg('sliders', 28) + '</div>' +
+      '<div class="empty-title">' + meta.title + ' is outside this prototype</div>' +
+      '<div class="empty-text">This local preview focuses on the new <b>My Users</b> direct-recharge flow and the <b>Generate Cards</b> hand-off it depends on.<br/>Use the buttons below to jump to the designed screens.</div>' +
+      '<div class="placeholder-actions">' +
+        '<button type="button" class="btn btn-primary" data-action="nav" data-nav="users">Open My Users ' + svg('arrowRight', 15) + '</button>' +
+        '<button type="button" class="btn btn-default" data-action="nav" data-nav="generate">Open Generate Cards</button>' +
+      '</div>' +
+    '</div></div>';
+}
+function clearGenError(){
+  if (!state.gen.error) return;
+  state.gen.error = '';
+  state.gen.errorType = '';
+  var el = document.getElementById('genError');
+  if (el && el.parentNode) el.parentNode.removeChild(el);
+  var planEl = document.getElementById('genPlan');
+  var qtyEl = document.getElementById('genQty');
+  if (planEl) planEl.classList.remove('invalid');
+  if (qtyEl) qtyEl.classList.remove('invalid');
+}
+function handleGenerate(){
+  var planId = state.gen.planId;
+  var raw = String(state.gen.qty).trim();
+  var qty = Number(raw);
+  var err = '', type = '';
+  if (!planId || !PLANS[planId]){ err = 'Please select a plan.'; type = 'plan'; }
+  else if (!/^\d+$/.test(raw) || !Number.isInteger(qty) || qty < 1){ err = 'Quantity must be a whole number of at least 1.'; type = 'qty'; }
+  else if (qty > 50){ err = 'You can generate up to 50 cards in one batch.'; type = 'qty'; }
+  if (err){
+    state.gen.error = err;
+    state.gen.errorType = type;
+    renderPage();
+    var f = document.querySelector(type === 'plan' ? '#genPlan' : '#genQty');
+    if (f) f.focus();
+    return;
+  }
+  var plan = PLANS[planId];
+  createBatch(planId, qty, String(state.gen.remark || '').trim());
+  state.gen.remark = '';
+  state.gen.error = '';
+  state.gen.errorType = '';
+  renderSider();
+  renderPage();
+  toast(qty + ' card' + (qty > 1 ? 's' : '') + ' generated · ' + plan.name + ' · ' + fmtDate(Date.now()), 'success');
+}
+
+/* =========================================================
+   Modal: Direct Recharge (3 steps + empty state)
+   ========================================================= */
+function focusModal(){
+  var m = document.querySelector('#modalRoot .modal');
+  if (m){ try { m.focus({ preventScroll:true }); } catch (e) { m.focus(); } }
+}
+function stepperHTML(step){
+  var labels = ['Select card','Confirm','Done'];
+  var out = '<div class="stepper" aria-label="Recharge progress">';
+  for (var i=0;i<labels.length;i++){
+    var n = i + 1;
+    var cls = n < step ? 'done' : (n === step ? 'active' : '');
+    out += '<div class="step ' + cls + '" ' + (n === step ? 'aria-current="step"' : '') + '>' +
+      '<span class="step-dot">' + (n < step ? svg('check', 12) : n) + '</span><span>' + labels[i] + '</span></div>';
+    if (i < labels.length - 1) out += '<span class="step-line" aria-hidden="true"></span>';
+  }
+  return out + '</div>';
+}
+function ctxTagHTML(u){
+  var st = statusOf(u);
+  if (st === 'expired') return '<span class="tag tag-expired tag-sm"><span class="dot"></span>' + relText(u.expiresAt, st) + '</span>';
+  if (st === 'expiring') return '<span class="tag tag-expiring tag-sm"><span class="dot"></span>' + relText(u.expiresAt, st) + '</span>';
+  return '<span class="tag tag-active tag-sm"><span class="dot"></span>' + relText(u.expiresAt, st) + '</span>';
+}
+function contextBarHTML(u){
+  var plan = PLANS[u.planId];
+  return '<div class="ctx-bar">' +
+    userAvatarHTML(u) +
+    '<div class="ctx-main">' +
+      '<div class="ctx-name">' + esc(userIdent(u)) + '<span class="ctx-type">' + userTypeLabel(u) + '</span></div>' +
+      '<div class="ctx-meta"><span>ID <b>' + u.id + '</b></span><span class="sep">·</span>' +
+        '<span>Plan <b>' + plan.name + '</b></span><span class="sep">·</span>' +
+        '<span>Expires <b>' + fmtDate(u.expiresAt) + '</b></span>' + ctxTagHTML(u) + pin(6) +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+function emptyCardsSVG(){
+  return '<svg width="58" height="54" viewBox="0 0 58 54" fill="none" aria-hidden="true">' +
+    '<rect x="10" y="7" width="38" height="26" rx="5" transform="rotate(-8 10 7)" fill="#dbeafe" stroke="#9db8e4" stroke-width="1.6"/>' +
+    '<rect x="10" y="18" width="41" height="28" rx="6" fill="#ffffff" stroke="#7f9cc9" stroke-width="1.8"/>' +
+    '<path d="M10 27h41" stroke="#aac1e2" stroke-width="1.8"/>' +
+    '<rect x="15" y="33" width="12" height="4" rx="2" fill="#c9d9ef"/>' +
+    '<circle cx="43" cy="37" r="3" fill="#dbe7f6"/>' +
+    '<circle cx="44" cy="12" r="9" fill="#fff7e6" stroke="#f0b354" stroke-width="1.8"/>' +
+    '<path d="M40.5 12h7" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>' +
+  '</svg>';
+}
+function emptyRechargeHTML(u){
+  return contextBarHTML(u) +
+    '<div class="empty-state">' +
+      '<div class="empty-art-lg">' + emptyCardsSVG() + '</div>' +
+      '<h3>No available recharge cards ' + pin(9) + '</h3>' +
+      '<p>You don’t have any unused recharge cards to recharge <b class="ident">' + esc(userIdent(u)) + '</b>. Create a card in Generate Cards first, then come back to complete this recharge.</p>' +
+      '<div class="how-list" aria-label="How to continue">' +
+        '<span class="how-step"><b>1</b>Generate a card</span>' +
+        '<span class="how-arrow">' + svg('arrowRight', 13) + '</span>' +
+        '<span class="how-step"><b>2</b>Return to My Users</span>' +
+        '<span class="how-arrow">' + svg('arrowRight', 13) + '</span>' +
+        '<span class="how-step"><b>3</b>Recharge this user</span>' +
+      '</div>' +
+    '</div>';
+}
+function pickerData(u){
+  var avail = availableCards();
+  var sorted = avail.slice().sort(function(a,b){
+    var am = a.planId === u.planId ? 0 : 1;
+    var bm = b.planId === u.planId ? 0 : 1;
+    if (am !== bm) return am - bm;
+    var po = PLAN_ORDER.indexOf(a.planId) - PLAN_ORDER.indexOf(b.planId);
+    if (po) return po;
+    return a.createdAt - b.createdAt;
+  });
+  var plansPresent = PLAN_ORDER.filter(function(pid){ return sorted.some(function(c){ return c.planId === pid; }); });
+  var q = state.cSearch.trim().toLowerCase();
+  var shown = sorted.filter(function(c){
+    if (state.cFilter !== 'all' && c.planId !== state.cFilter) return false;
+    if (!q) return true;
+    return c.code.toLowerCase().indexOf(q) !== -1 || c.batchNo.toLowerCase().indexOf(q) !== -1;
+  });
+  return { avail:avail, sorted:sorted, plansPresent:plansPresent, shown:shown };
+}
+function chipsHTML(u){
+  var data = pickerData(u);
+  if (data.plansPresent.length <= 1) return '';
+  var out = '<button type="button" class="chip ' + (state.cFilter === 'all' ? 'active' : '') + '" data-action="set-card-filter" data-filter="all">All <span>' + data.sorted.length + '</span></button>';
+  data.plansPresent.forEach(function(pid){
+    var count = data.sorted.filter(function(c){ return c.planId === pid; }).length;
+    out += '<button type="button" class="chip ' + (state.cFilter === pid ? 'active' : '') + '" data-action="set-card-filter" data-filter="' + pid + '">' + PLANS[pid].name + ' <span>' + count + '</span></button>';
+  });
+  return out;
+}
+function cardOptionsHTML(){
+  var u = userById(state.recharge.userId);
+  if (!u) return '';
+  var data = pickerData(u);
+  if (!data.shown.length){
+    return '<div class="options-empty">' + svg('search', 22) +
+      '<span>No unused cards match your filter.</span>' +
+      '<button type="button" class="btn btn-default btn-sm" data-action="reset-card-filters">Reset filters</button></div>';
+  }
+  return data.shown.map(function(c){
+    var plan = PLANS[c.planId];
+    var same = c.planId === u.planId;
+    var selected = state.recharge.cardId === c.id;
+    return '<label class="card-option ' + (selected ? 'selected' : '') + '" data-action="pick-card" data-card="' + c.id + '">' +
+      '<input type="radio" name="rechargeCard" value="' + c.id + '" ' + (selected ? 'checked' : '') + ' aria-label="' + plan.name + ' card ' + maskCode(c.code) + '" />' +
+      '<span class="radio-dot" aria-hidden="true"></span>' +
+      '<span class="opt-body">' +
+        '<span class="opt-top"><span class="opt-plan">' + plan.name + '</span><span class="opt-days">+' + plan.days + ' days</span>' +
+          (same ? '<span class="soft-tag green">Same plan</span>' : '<span class="soft-tag amber">Plan change</span>') + '</span>' +
+        '<span class="opt-code">' + maskCode(c.code) + '</span>' +
+        '<span class="opt-sub">Batch ' + c.batchNo + ' · Generated ' + fmtDate(c.createdAt) + '</span>' +
+      '</span>' +
+    '</label>';
+  }).join('');
+}
+function summaryHTML(u){
+  var st = statusOf(u);
+  var curPlan = PLANS[u.planId];
+  var card = state.recharge.cardId ? state.cards.find(function(c){ return c.id === state.recharge.cardId; }) : null;
+  var relCls = st === 'expired' ? 'red' : (st === 'expiring' ? 'amber' : '');
+  var selectedBlock, newPlanBlock, resultBlock;
+  if (!card){
+    selectedBlock = '<div class="sum-empty">No card selected yet</div>';
+    newPlanBlock = '<span class="v" style="color:#8a93a2">—</span>';
+    resultBlock = '<div class="sum-result is-empty"><div class="sum-result-label">New expiry</div>' +
+      '<div class="sum-result-date">Select a card</div>' +
+      '<div class="sum-result-hint">Pick an unused card to preview the new plan and expiry date.</div></div>';
+  } else {
+    var calc = computeRecharge(u, card);
+    var selPlan = PLANS[card.planId];
+    selectedBlock = '<div class="sum-selected"><span class="sum-selected-icon">' + svg('card', 15) + '</span>' +
+      '<div><div class="sum-selected-name">' + selPlan.name + ' card</div><div class="sum-selected-code">' + maskCode(card.code) + '</div></div></div>';
+    newPlanBlock = '<span class="v">' + selPlan.name + ' ' +
+      (calc.planChanged ? '<span class="soft-tag amber">Plan change</span>' : '<span class="soft-tag green">Same plan</span>') +
+      (calc.planChanged ? '<span class="sub">was ' + calc.oldPlan.name + '</span>' : '') + '</span>';
+    var hint = calc.extendFromNow
+      ? 'Starts from today because the service has already expired.'
+      : 'Extends ' + selPlan.days + ' days from the current expiry date.';
+    resultBlock = '<div class="sum-result"><div class="sum-result-label">New expiry</div>' +
+      '<div class="sum-result-date">' + fmtDate(calc.next) + '<span class="plus">+' + selPlan.days + ' days</span></div>' +
+      '<div class="sum-result-hint">' + hint + '</div></div>';
+  }
+  return '<h3>After recharge ' + pin(8) + '</h3>' +
+    '<div class="sum-row"><span class="k">Current plan</span><span class="v">' + curPlan.name + '</span></div>' +
+    '<div class="sum-row"><span class="k">Current expiry</span><span class="v">' + fmtDate(u.expiresAt) + '<span class="sub ' + relCls + '">' + relText(u.expiresAt, st) + '</span></span></div>' +
+    '<div class="sum-divider"></div>' +
+    '<div class="sum-row" style="align-items:flex-start"><span class="k" style="padding-top:7px">Selected card</span><span class="v" style="flex:1;max-width:200px">' + selectedBlock + '</span></div>' +
+    '<div class="sum-row"><span class="k">New plan</span>' + newPlanBlock + '</div>' +
+    resultBlock +
+    '<div class="sum-note">' + svg('info', 15) + '<span>The card is applied directly to the user. No card code is sent or shown to the user.</span></div>';
+}
+function rechargeStep1HTML(u){
+  var data = pickerData(u);
+  var selected = !!state.recharge.cardId;
+  var filters = '';
+  var showChips = data.plansPresent.length > 1;
+  var showSearch = data.sorted.length > 2;
+  if (showChips || showSearch){
+    filters = '<div class="filter-row">' +
+      (showChips ? '<div class="chip-row" id="planChips">' + chipsHTML(u) + '</div>' : '') +
+      (showSearch ? '<div class="pick-search">' + svg('search', 14) + '<input id="cardSearch" type="text" placeholder="Search card or batch" value="' + esc(state.cSearch) + '" autocomplete="off" aria-label="Search cards" /></div>' : '') +
+    '</div>';
+  }
+  return contextBarHTML(u) +
+    '<div class="pick-grid">' +
+      '<section class="pick-left" aria-label="Choose a recharge card">' +
+        '<div class="pick-head"><h3 class="pick-title">Select a recharge card ' + pin(7) + '</h3>' +
+          '<span class="pick-count">' + data.avail.length + ' unused</span></div>' +
+        filters +
+        '<div id="cardOptions" class="card-options" role="radiogroup" aria-label="Unused recharge cards">' + cardOptionsHTML() + '</div>' +
+      '</section>' +
+      '<aside class="summary" aria-label="Recharge preview">' + summaryHTML(u) + '</aside>' +
+    '</div>';
+}
+function rechargeStep2HTML(u){
+  var card = state.cards.find(function(c){ return c.id === state.recharge.cardId; });
+  if (!card) return '';
+  var calc = computeRecharge(u, card);
+  var plan = calc.plan;
+  var loading = state.recharge.loading;
+  var errorHTML = state.recharge.error
+    ? '<div class="alert alert-error" role="alert">' + svg('alert', 17) + '<div>' + esc(state.recharge.error) + '</div></div>' : '';
+  return '<div class="confirm-wrap">' +
+    '<h3 class="confirm-title">Review the recharge</h3>' +
+    '<p class="confirm-sub">Check the details below. The card is applied immediately after you confirm.</p>' +
+    '<div class="confirm-box">' +
+      '<div class="confirm-sec"><div class="sec-label">User</div>' +
+        '<div class="user-cell">' + userAvatarHTML(u) +
+          '<div style="min-width:0"><div class="u-name">' + esc(userIdent(u)) + '</div><div class="u-email">' + userTypeLabel(u) + ' · ID ' + u.id + '</div></div></div>' +
+      '</div>' +
+      '<div class="confirm-two">' +
+        '<div class="confirm-sec"><div class="sec-label">Recharge card</div>' +
+          '<div class="card-mini"><span class="card-mini-icon">' + svg('card', 18) + '</span>' +
+            '<div style="min-width:0"><div class="opt-top"><span class="opt-plan">' + plan.name + '</span><span class="opt-days">+' + plan.days + ' days</span></div>' +
+              '<div class="opt-code" style="margin-top:3px">' + maskCode(card.code) + '</div>' +
+              '<div class="opt-sub">Batch ' + card.batchNo + ' · Unused</div></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="confirm-sec"><div class="sec-label">Result</div>' +
+          '<div class="result-line"><span class="k">Plan</span><span class="v">' +
+            (calc.planChanged ? '<s>' + calc.oldPlan.name + '</s><span class="arrow">→</span><span class="new">' + plan.name + '</span>' : plan.name) +
+          '</span></div>' +
+          '<div class="result-line"><span class="k">Expiry</span><span class="v"><s>' + fmtDate(u.expiresAt) + '</s><span class="arrow">→</span><span class="new">' + fmtDate(calc.next) + '</span></span></div>' +
+          '<div class="result-line"><span class="k">Duration</span><span class="v" style="color:#1668dc">+' + plan.days + ' days</span></div>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="alert alert-info">' + svg('info', 17) +
+      '<div><b>The card is used immediately.</b> It will be marked as Used and bound to ' + esc(userIdent(u)) + '. No card code is sent to the user, and the card cannot be reused. ' + pin(10) + '</div>' +
+    '</div>' + errorHTML +
+  '</div>';
+}
+function rechargeStep3HTML(u){
+  var r = state.recharge.result;
+  if (!r) return '';
+  var card = state.cards.find(function(c){ return c.id === r.cardId; });
+  if (!card) return '';
+  var plan = PLANS[r.planId];
+  return '<div class="success-wrap">' +
+    '<div class="success-icon">' + svg('check', 34) + '</div>' +
+    '<h3 class="success-title">Recharge successful</h3>' +
+    '<p class="success-sub">Service for <b>' + esc(userIdent(u)) + '</b> has been extended. The card was applied directly — no code was sent to the user.</p>' +
+    '<div class="receipt">' +
+      '<div class="receipt-row"><span class="k">User</span><span class="v">' + esc(userIdent(u)) + '<span class="sub">' + userTypeLabel(u) + ' · ID ' + u.id + '</span></span></div>' +
+      '<div class="receipt-row"><span class="k">Plan</span><span class="v">' + plan.name +
+        (r.oldPlanId !== plan.id ? '<span class="sub">Changed from ' + PLANS[r.oldPlanId].name + '</span>' : '') + '</span></div>' +
+      '<div class="receipt-row"><span class="k">Expiry</span><span class="v"><s>' + fmtDate(r.oldExpiry) + '</s><span class="arrow"> → </span><span class="new-exp">' + fmtDate(r.newExpiry) + '</span>' +
+        '<span class="sub">Extended by ' + plan.days + ' days</span></span></div>' +
+      '<div class="receipt-row"><span class="k">Card used ' + pin(11) + '</span><span class="v"><span style="font-family:var(--mono);font-size:13px;letter-spacing:.2px">' + maskCode(card.code) + '</span>' +
+        '<span class="sub">Batch ' + card.batchNo + ' · Marked as Used</span></span></div>' +
+    '</div>' +
+    '<div class="success-note">' + svg('info', 16) + '<div>No card code was sent or shown to this user. The recharge is already active on the account.</div></div>' +
+  '</div>';
+}
+function rechargeFooterHTML(step, isEmpty){
+  var loading = state.recharge.loading;
+  if (isEmpty){
+    return '<div class="modal-footer"><div class="footer-left">' +
+        '<button type="button" class="btn btn-default" data-action="close-modal">Cancel</button></div>' +
+      '<div class="footer-right"><button type="button" class="btn btn-primary" data-action="goto-generate" data-user="' + state.recharge.userId + '">Go to Generate Cards ' + svg('arrowRight', 16) + '</button></div></div>';
+  }
+  if (step === 1){
+    return '<div class="modal-footer"><div class="footer-left">' +
+        '<button type="button" class="btn btn-default" data-action="close-modal">Cancel</button></div>' +
+      '<div class="footer-right"><button type="button" class="btn btn-primary" data-action="recharge-next" ' + (state.recharge.cardId ? '' : 'disabled') + '>Review recharge ' + svg('arrowRight', 16) + '</button></div></div>';
+  }
+  if (step === 2){
+    return '<div class="modal-footer"><div class="footer-left">' +
+        '<button type="button" class="btn btn-default" data-action="recharge-back" ' + (loading ? 'disabled' : '') + '>' + svg('arrowLeft', 15) + ' Back</button></div>' +
+      '<div class="footer-right"><button type="button" class="btn btn-primary fixed" data-action="recharge-confirm" ' + (loading ? 'disabled' : '') + '>' +
+        (loading ? '<span class="loading-spinner" aria-hidden="true"></span> Recharging…' : 'Confirm recharge') + '</button></div></div>';
+  }
+  return '<div class="modal-footer"><div class="footer-left">' +
+      '<button type="button" class="btn btn-link" data-action="recharge-another">' + svg('refresh', 15) + ' Recharge another user</button></div>' +
+    '<div class="footer-right"><button type="button" class="btn btn-primary" data-action="close-modal">Done</button></div></div>';
+}
+function rechargeModalHTML(){
+  var r = state.recharge;
+  var u = userById(r.userId);
+  if (!u) return '';
+  var isEmpty = r.step === 1 && availableCards().length === 0;
+  var bodyHTML = isEmpty ? emptyRechargeHTML(u) : (r.step === 1 ? rechargeStep1HTML(u) : (r.step === 2 ? rechargeStep2HTML(u) : rechargeStep3HTML(u)));
+  return '<div class="overlay">' +
+    '<div class="modal ' + (isEmpty ? 'modal-md' : '') + '" role="dialog" aria-modal="true" aria-labelledby="rechargeTitle" tabindex="-1">' +
+      '<div class="modal-head">' +
+        '<div><h2 class="modal-title" id="rechargeTitle">Direct Recharge</h2>' +
+          '<p class="modal-sub">' + (r.step === 3 && !isEmpty ? 'Recharge complete' : 'Apply an unused card directly to this user’s account.') + '</p></div>' +
+        '<button type="button" class="icon-btn modal-close" data-action="close-modal" aria-label="Close" ' + (r.loading ? 'disabled' : '') + '>' + svg('x', 20) + '</button>' +
+      '</div>' +
+      (isEmpty ? '' : stepperHTML(r.step)) +
+      '<div class="modal-body">' + bodyHTML + '</div>' +
+      rechargeFooterHTML(r.step, isEmpty) +
+    '</div>' +
+  '</div>';
+}
+function viewBatchHTML(){
+  var b = state.batches.find(function(x){ return x.id === state.viewBatchId; });
+  if (!b) return '';
+  var plan = PLANS[b.planId];
+  var cards = state.cards.filter(function(c){ return c.batchId === b.id; });
+  var rows = cards.map(function(c){
+    var usedUser = c.usedBy ? userById(c.usedBy) : null;
+    return '<tr>' +
+      '<td><span class="code-chip">' + c.code + '</span></td>' +
+      '<td><span class="tag ' + (c.status === 'USED' ? 'tag-neutral' : 'tag-active') + ' tag-sm"><span class="dot"></span>' + (c.status === 'USED' ? 'Used' : 'Unused') + '</span></td>' +
+      '<td>' + (usedUser ? esc(userIdent(usedUser)) : '—') + '</td>' +
+      '<td>' + fmtDate(c.createdAt) + '</td>' +
+    '</tr>';
+  }).join('');
+  return '<div class="overlay">' +
+    '<div class="modal modal-md" role="dialog" aria-modal="true" aria-labelledby="vbTitle" tabindex="-1">' +
+      '<div class="modal-head">' +
+        '<div><h2 class="modal-title" id="vbTitle">Batch cards</h2>' +
+          '<p class="modal-sub">' + b.batchNo + ' · ' + plan.name + ' · ' + b.qty + ' card' + (b.qty === 1 ? '' : 's') + '</p></div>' +
+        '<button type="button" class="icon-btn modal-close" data-action="close-modal" aria-label="Close">' + svg('x', 20) + '</button>' +
+      '</div>' +
+      '<div class="modal-body" style="padding-top:14px">' +
+        '<div class="vb-table-wrap"><table class="users vb-table">' +
+          '<thead><tr><th>Card No</th><th>Status</th><th>Used by</th><th>Generated</th></tr></thead>' +
+          '<tbody>' + rows + '</tbody></table></div>' +
+      '</div>' +
+      '<div class="modal-footer"><div class="footer-left">' +
+          '<button type="button" class="btn btn-default" data-action="export-batch" data-batch="' + b.id + '">' + svg('download', 15) + ' Export CSV</button></div>' +
+        '<div class="footer-right"><button type="button" class="btn btn-primary" data-action="close-modal">Close</button></div></div>' +
+    '</div>' +
+  '</div>';
+}
+function renderModal(){
+  var root = document.getElementById('modalRoot');
+  if (!state.modal){ root.innerHTML = ''; return; }
+  if (state.modal.type === 'recharge'){ root.innerHTML = rechargeModalHTML(); return; }
+  if (state.modal.type === 'viewBatch'){ root.innerHTML = viewBatchHTML(); return; }
+  root.innerHTML = '';
+}
+function openRecharge(userId){
+  var u = userById(userId);
+  if (!u) return;
+  state.openerUserId = u.id;
+  state.recharge = { step:1, userId:u.id, cardId:null, loading:false, result:null, error:'' };
+  state.cFilter = 'all';
+  state.cSearch = '';
+  state.modal = { type:'recharge' };
+  document.body.classList.add('no-scroll');
+  renderModal();
+  focusModal();
+}
+function openViewBatch(batchId){
+  state.viewBatchId = batchId;
+  state.modal = { type:'viewBatch' };
+  state.openerUserId = null;
+  document.body.classList.add('no-scroll');
+  renderModal();
+  focusModal();
+}
+function selectCard(cardId){
+  var r = state.recharge;
+  if (!r || r.step !== 1 || r.loading) return;
+  var card = state.cards.find(function(c){ return c.id === cardId && c.status === 'UNUSED'; });
+  if (!card) return;
+  r.cardId = cardId;
+  r.error = '';
+  renderModal();
+  requestAnimationFrame(function(){
+    var el = document.querySelector('.card-option.selected input');
+    if (el){
+      try { el.focus({ preventScroll:true }); } catch (e) {}
+      var opt = el.closest('.card-option');
+      if (opt){ try { opt.scrollIntoView({ block:'nearest' }); } catch (e) {} }
+    }
+  });
+}
+function updateCardOptions(){
+  var u = userById(state.recharge.userId);
+  if (!u) return;
+  var opts = document.getElementById('cardOptions');
+  if (opts) opts.innerHTML = cardOptionsHTML();
+  var chips = document.getElementById('planChips');
+  if (chips) chips.innerHTML = chipsHTML(u);
+}
+function closeUserMenu(){
+  var m = document.getElementById('userMenu');
+  var t = document.querySelector('.user-trigger');
+  if (m) m.classList.remove('open');
+  if (t) t.setAttribute('aria-expanded','false');
+}
+function closeModal(){
+  if (state.recharge && state.recharge.loading) return;
+  var m = state.modal;
+  if (!m) return;
+  var flashUser = null;
+  if (m.type === 'recharge' && state.recharge.step === 3){ flashUser = state.recharge.userId; }
+  state.modal = null;
+  state.viewBatchId = null;
+  state.recharge = emptyRecharge();
+  document.body.classList.remove('no-scroll');
+  renderModal();
+  if (flashUser) state.lastRecharged = flashUser;
+  renderSider();
+  renderPage();
+  if (flashUser){
+    setTimeout(function(){ if (state.lastRecharged === flashUser) state.lastRecharged = null; }, 2600);
+  }
+  if (state.openerUserId){
+    var btn = document.querySelector('[data-action="open-recharge"][data-user="' + state.openerUserId + '"]');
+    if (btn){ try { btn.focus({ preventScroll:true }); } catch (e) {} }
+    state.openerUserId = null;
+  }
+}
+function gotoGenerate(userId){
+  state.pendingUserId = userId;
+  state.modal = null;
+  state.viewBatchId = null;
+  state.recharge = emptyRecharge();
+  document.body.classList.remove('no-scroll');
+  renderModal();
+  navigate('generate');
+  toast('Generate a recharge card to continue the pending recharge.', 'info');
+}
+function continuePending(){
+  var u = state.pendingUserId ? userById(state.pendingUserId) : null;
+  if (!u || availableCards().length === 0) return;
+  state.pendingUserId = null;
+  navigate('users');
+  openRecharge(u.id);
+}
+function confirmRecharge(){
+  var r = state.recharge;
+  if (!r || r.loading || r.step !== 2 || !r.cardId) return;
+  r.error = '';
+  r.loading = true;
+  renderModal();
+  setTimeout(completeRecharge, 900);
+}
+function completeRecharge(){
+  var r = state.recharge;
+  var u = userById(r.userId);
+  var card = state.cards.find(function(c){ return c.id === r.cardId; });
+  if (!u || !card || card.status !== 'UNUSED'){
+    r.loading = false;
+    r.error = 'This card is no longer available. Go back and choose another card.';
+    r.step = 2;
+    renderModal();
+    return;
+  }
+  var calc = computeRecharge(u, card);
+  var oldExpiry = u.expiresAt;
+  var oldPlanId = u.planId;
+  r.result = { cardId:card.id, planId:card.planId, oldPlanId:oldPlanId, oldExpiry:oldExpiry, newExpiry:calc.next };
+  card.status = 'USED';
+  card.usedBy = u.id;
+  card.usedAt = Date.now();
+  u.expiresAt = calc.next;
+  u.planId = card.planId;
+  u.lastRecharge = { at:Date.now(), cardId:card.id, planId:card.planId };
+  r.loading = false;
+  r.step = 3;
+  renderSider();
+  renderPage();
+  renderModal();
+  toast(userIdent(u) + ' recharged · valid until ' + fmtDate(calc.next), 'success');
+}
+function rechargeAnother(){
+  var next = sortUsers(state.users.filter(function(u){ var s = statusOf(u); return s === 'expiring' || s === 'expired'; }))[0];
+  if (next){ openRecharge(next.id); }
+  else { closeModal(); toast('No other users need a recharge right now.', 'info'); }
+}
+
+/* =========================================================
+   Export & view batch
+   ========================================================= */
+function exportBatch(batchId){
+  var b = state.batches.find(function(x){ return x.id === batchId; });
+  if (!b) return;
+  var rows = [['Card No','Plan','Status','Used By','Generated At']];
+  state.cards.filter(function(c){ return c.batchId === b.id; }).forEach(function(c){
+    var used = c.usedBy ? userById(c.usedBy) : null;
+    rows.push([c.code, PLANS[c.planId].name, c.status, used ? userIdent(used) : '', new Date(c.createdAt).toISOString()]);
+  });
+  var csv = rows.map(function(r){ return r.map(function(v){ return '"' + String(v).replace(/"/g,'""') + '"'; }).join(','); }).join('\n');
+  try {
+    var blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'cards-' + b.batchNo + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1200);
+    toast('Exported ' + b.batchNo + '.csv', 'success');
+  } catch (e) {
+    toast('Export is not available in this preview environment.', 'error');
+  }
+}
+
+/* =========================================================
+   Design notes drawer & prototype controls
+   ========================================================= */
+function syncDrawer(){
+  var mask = document.getElementById('drawerMask');
+  var drawer = document.getElementById('notesDrawer');
+  mask.classList.toggle('open', !!state.notesOpen);
+  drawer.classList.toggle('open', !!state.notesOpen);
+  drawer.setAttribute('aria-hidden', state.notesOpen ? 'false' : 'true');
+  document.body.classList.toggle('notes-on', !!state.notesOn);
+}
+function setNotes(on){
+  state.notesOn = !!on;
+  state.notesOpen = !!on;
+  syncDrawer();
+  renderControls();
+}
+function openNote(n){
+  state.notesOn = true;
+  state.notesOpen = true;
+  syncDrawer();
+  renderControls();
+  requestAnimationFrame(function(){
+    var el = document.getElementById('note-' + n);
+    if (!el) return;
+    try { el.scrollIntoView({ block:'center', behavior:'smooth' }); } catch (e) { el.scrollIntoView(); }
+    el.classList.remove('flash');
+    void el.offsetWidth;
+    el.classList.add('flash');
+  });
+}
+function renderControls(){
+  var panel = document.getElementById('protoPanel');
+  var fab = document.querySelector('.proto-fab');
+  if (fab) fab.setAttribute('aria-expanded', state.controlsOpen ? 'true' : 'false');
+  panel.classList.toggle('open', !!state.controlsOpen);
+  function sc(n, title, sub){
+    return '<button type="button" class="scenario-btn ' + (state.scenario === n ? 'active' : '') + '" data-action="set-scenario" data-n="' + n + '">' +
+      '<span><span style="display:block">' + title + '</span><small>' + sub + '</small></span>' +
+      '<span class="scenario-radio" aria-hidden="true"></span></button>';
+  }
+  panel.innerHTML =
+    '<div class="proto-head"><span class="proto-title">Prototype controls</span>' +
+      '<button type="button" class="icon-btn" data-action="toggle-controls" aria-label="Close prototype controls" style="margin:-4px -6px -4px 0">' + svg('x', 16) + '</button></div>' +
+    '<p class="proto-desc">Mock data only. Recharge, card generation and card usage are simulated in your browser.</p>' +
+    '<div class="proto-label">Card inventory scenario</div>' +
+    '<div class="scenario-list">' +
+      sc(0, 'No cards (initial)', '0 unused cards — see the empty state') +
+      sc(2, '2 unused cards', '1 Month ×1 · 3 Months ×1') +
+      sc(4, '4 unused cards', '1 Month ×2 · 3 Months ×1 · 6 Months ×1') +
+    '</div>' +
+    '<div class="proto-row"><div><div class="proto-row-title">Design notes</div><div class="proto-row-sub">Numbered rationale on screen</div></div>' +
+      '<button type="button" class="switch ' + (state.notesOn ? 'on' : '') + '" role="switch" aria-checked="' + (!!state.notesOn) + '" aria-label="Show design notes" data-action="toggle-notes"></button></div>' +
+    '<button type="button" class="btn btn-default btn-sm" style="width:100%;margin-top:2px" data-action="reset-demo">' + svg('refresh', 15) + ' Reset demo</button>' +
+    '<div class="proto-foot">Dates are relative to today (' + fmtDate(Date.now()) + '). Card codes, emails and phone numbers are fictional.</div>';
+}
+function applyScenario(n){
+  resetData(n);
+  state.modal = null;
+  state.viewBatchId = null;
+  state.recharge = emptyRecharge();
+  state.openerUserId = null;
+  document.body.classList.remove('no-scroll');
+  if (state.page !== 'users' && state.page !== 'generate'){ state.page = 'users'; }
+  renderSider();
+  renderPage();
+  renderModal();
+  renderControls();
+  toast(n === 0 ? 'Scenario loaded: 0 unused cards' : 'Scenario loaded: ' + n + ' unused cards', 'info');
+}
+function resetDemo(){
+  resetData(0);
+  state.modal = null;
+  state.viewBatchId = null;
+  state.recharge = emptyRecharge();
+  state.page = 'users';
+  state.openSubs = new Set();
+  state.siderOpen = false;
+  state.controlsOpen = false;
+  state.openerUserId = null;
+  document.body.classList.remove('no-scroll');
+  renderSider();
+  renderPage();
+  renderModal();
+  renderControls();
+  closeUserMenu();
+  toast('Demo reset to the initial state', 'info');
+}
+
+/* =========================================================
+   Page rendering
+   ========================================================= */
+function renderPage(){
+  var page = document.getElementById('page');
+  if (state.page === 'users'){ page.innerHTML = usersHTML(); return; }
+  if (state.page === 'generate'){ page.innerHTML = generateHTML(); return; }
+  page.innerHTML = placeholderHTML(PAGES[state.page] || PAGES.dashboard);
+}
+function focusSelector(sel){
+  requestAnimationFrame(function(){
+    var el = document.querySelector(sel);
+    if (el){ try { el.focus({ preventScroll:true }); } catch (e) {} }
+  });
+}
+
+/* =========================================================
+   Events
+   ========================================================= */
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if (!(t instanceof Element)) return;
+
+  if (t.classList.contains('overlay')){
+    if (state.modal && state.modal.type === 'recharge' && state.recharge.loading) return;
+    closeModal();
+    return;
+  }
+
+  var actionEl = t.closest('[data-action]');
+
+  if (state.controlsOpen && !t.closest('.proto-panel') && !t.closest('.proto-fab')){
+    state.controlsOpen = false;
+    renderControls();
+  }
+  if (actionEl){
+    var action = actionEl.getAttribute('data-action');
+    if (action !== 'toggle-user-menu') closeUserMenu();
+    handleAction(action, actionEl, e);
+    return;
+  }
+  closeUserMenu();
+});
+
+function handleAction(action, el, e){
+  switch (action){
+    case 'nav':
+      navigate(el.getAttribute('data-nav'));
+      break;
+    case 'toggle-sub': {
+      var key = el.getAttribute('data-sub');
+      if (state.openSubs.has(key)) state.openSubs.delete(key); else state.openSubs.add(key);
+      renderSider();
+      break;
+    }
+    case 'toggle-sider':
+      state.siderOpen = !state.siderOpen;
+      syncSider();
+      break;
+    case 'close-sider':
+      state.siderOpen = false;
+      syncSider();
+      break;
+    case 'toggle-user-menu': {
+      var menu = document.getElementById('userMenu');
+      var open = !menu.classList.contains('open');
+      menu.classList.toggle('open', open);
+      el.setAttribute('aria-expanded', open ? 'true' : 'false');
+      break;
+    }
+    case 'user-menu-item':
+      closeUserMenu();
+      toast(el.getAttribute('data-item') + ' is not part of this prototype.', 'info');
+      break;
+    case 'stat-all':
+      state.tab = 'all';
+      renderPage();
+      focusSelector('[data-action="stat-all"]');
+      break;
+    case 'stat-expiring':
+      state.tab = 'expiring';
+      renderPage();
+      focusSelector('[data-action="stat-expiring"]');
+      break;
+    case 'stat-expired':
+      state.tab = 'expired';
+      renderPage();
+      focusSelector('[data-action="stat-expired"]');
+      break;
+    case 'stat-available':
+      navigate('generate');
+      break;
+    case 'set-tab':
+      state.tab = el.getAttribute('data-tab');
+      renderPage();
+      focusSelector('.tab.active');
+      break;
+    case 'clear-filters':
+      state.search = '';
+      state.tab = 'all';
+      renderPage();
+      break;
+    case 'clear-search': {
+      state.search = '';
+      var inp = document.getElementById('userSearch');
+      var clearBtn = document.getElementById('searchClear');
+      if (inp){
+        inp.value = '';
+        if (clearBtn) clearBtn.style.display = 'none';
+        updateUsersList();
+        inp.focus();
+      }
+      break;
+    }
+    case 'open-recharge':
+      openRecharge(el.getAttribute('data-user'));
+      break;
+    case 'goto-generate':
+      gotoGenerate(el.getAttribute('data-user'));
+      break;
+    case 'continue-pending':
+      continuePending();
+      break;
+    case 'dismiss-pending':
+      state.pendingUserId = null;
+      renderPage();
+      break;
+    case 'view-batch':
+      openViewBatch(el.getAttribute('data-batch'));
+      break;
+    case 'export-batch':
+      exportBatch(el.getAttribute('data-batch'));
+      break;
+    case 'close-modal':
+      closeModal();
+      break;
+    case 'pick-card':
+      e.preventDefault();
+      selectCard(el.getAttribute('data-card'));
+      break;
+    case 'set-card-filter':
+      state.cFilter = el.getAttribute('data-filter');
+      renderModal();
+      focusSelector('.chip.active');
+      break;
+    case 'reset-card-filters':
+      state.cFilter = 'all';
+      state.cSearch = '';
+      renderModal();
+      break;
+    case 'recharge-next': {
+      var r1 = state.recharge;
+      if (!r1 || r1.loading || r1.step !== 1 || !r1.cardId) return;
+      var card = state.cards.find(function(c){ return c.id === r1.cardId && c.status === 'UNUSED'; });
+      if (!card) return;
+      r1.step = 2;
+      r1.error = '';
+      renderModal();
+      focusModal();
+      break;
+    }
+    case 'recharge-back': {
+      var r2 = state.recharge;
+      if (!r2 || r2.loading || r2.step !== 2) return;
+      r2.step = 1;
+      r2.error = '';
+      renderModal();
+      focusModal();
+      break;
+    }
+    case 'recharge-confirm':
+      confirmRecharge();
+      break;
+    case 'recharge-another':
+      rechargeAnother();
+      break;
+    case 'toggle-controls':
+      state.controlsOpen = !state.controlsOpen;
+      renderControls();
+      break;
+    case 'toggle-notes':
+      setNotes(!state.notesOn);
+      break;
+    case 'open-note':
+      openNote(Number(el.getAttribute('data-note')));
+      break;
+    case 'close-notes':
+    case 'close-notes-mask':
+      state.notesOpen = false;
+      syncDrawer();
+      break;
+    case 'set-scenario':
+      applyScenario(Number(el.getAttribute('data-n')));
+      break;
+    case 'reset-demo':
+      resetDemo();
+      break;
+    default:
+      break;
+  }
+}
+
+document.addEventListener('input', function(e){
+  var t = e.target;
+  if (!(t instanceof Element)) return;
+  if (t.id === 'userSearch'){
+    state.search = t.value;
+    var clearBtn = document.getElementById('searchClear');
+    if (clearBtn) clearBtn.style.display = t.value ? 'inline-flex' : 'none';
+    updateUsersList();
+  } else if (t.id === 'cardSearch'){
+    state.cSearch = t.value;
+    updateCardOptions();
+  } else if (t.id === 'genPlan'){
+    state.gen.planId = t.value;
+    clearGenError();
+  } else if (t.id === 'genQty'){
+    state.gen.qty = t.value;
+    clearGenError();
+  } else if (t.id === 'genRemark'){
+    state.gen.remark = t.value;
+  }
+});
+
+document.addEventListener('change', function(e){
+  var t = e.target;
+  if (!(t instanceof Element)) return;
+  if (t.id === 'langSelect'){
+    if (t.value !== 'en'){
+      toast('This prototype includes English strings only. Portuguese reuses the existing i18n keys.', 'info');
+      t.value = 'en';
+    }
+  } else if (t.name === 'rechargeCard'){
+    if (state.recharge.cardId !== t.value) selectCard(t.value);
+  }
+});
+
+document.addEventListener('submit', function(e){
+  if (e.target && e.target.id === 'generateForm'){
+    e.preventDefault();
+    handleGenerate();
+  }
+});
+
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape'){
+    if (state.modal){
+      if (state.recharge && state.recharge.loading) return;
+      closeModal();
+    } else if (state.notesOpen){
+      state.notesOpen = false;
+      syncDrawer();
+    } else if (state.controlsOpen){
+      state.controlsOpen = false;
+      renderControls();
+    } else if (state.siderOpen){
+      state.siderOpen = false;
+      syncSider();
+    }
+    return;
+  }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target instanceof Element && e.target.matches('.note-pin[role="button"]')){
+    e.preventDefault();
+    e.target.click();
+  }
+});
+
+/* =========================================================
+   Init
+   ========================================================= */
+function init(){
+  resetData(0);
+  document.getElementById('notesList').innerHTML = NOTES.map(function(n, i){
+    return '<div class="note-item" id="note-' + (i + 1) + '"><span class="note-num">' + (i + 1) + '</span>' +
+      '<div><div class="note-title">' + n.t + '</div><div class="note-text">' + n.d + '</div></div></div>';
+  }).join('');
+  renderSider();
+  renderPage();
+  renderModal();
+  renderControls();
+  syncDrawer();
+}
+init();
+
+})();
+</script>
+</body>
+</html>
