@@ -42,8 +42,8 @@ svg{display:block}
 .menu-item.active{background:#2b3140;color:#fff;border-left-color:var(--brand);padding-left:24px}
 .menu-label{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .menu-badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:#faad14;color:#1f242d;font-size:12px;font-weight:700;line-height:1;letter-spacing:0}
-.menu-caret{display:inline-flex;color:#7c8798;transition:transform .18s ease;flex:none}
-.menu-item.open .menu-caret{transform:rotate(90deg);color:#c3ccd9}
+.menu-caret{display:inline-flex;color:#7c8798;transition:transform .18s ease;flex:none;transform:rotate(90deg)}
+.menu-item.open .menu-caret{transform:rotate(-90deg);color:#c3ccd9}
 .submenu{background:#2f3442;display:none}
 .submenu.open{display:block}
 .submenu .menu-item{height:46px;line-height:46px;padding-left:44px;font-size:15px}
@@ -56,11 +56,11 @@ svg{display:block}
 .header .menu-toggle{display:none}
 .lang-select{width:120px;height:32px;border:1px solid #d9d9d9;border-radius:6px;padding:0 8px;font-size:14px;color:var(--text-2);background:#fff;cursor:pointer;font-family:inherit;outline:none}
 .lang-select:focus-visible{border-color:var(--primary);box-shadow:0 0 0 3px rgba(22,119,255,.12)}
-.user-trigger{display:flex;align-items:center;gap:8px;color:#374151;font-weight:500;cursor:pointer;background:none;border:0;padding:4px 6px;border-radius:8px;font-size:14px}
+.user-trigger{display:flex;align-items:center;gap:10px;color:#1f2329;font-weight:500;cursor:pointer;background:none;border:0;padding:4px 6px;border-radius:8px;font-size:14px}
 .user-trigger:hover{background:#f5f6f8}
 .user-trigger:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.avatar{width:32px;height:32px;border-radius:50%;background:#e9d5ff;color:#7c3aed;display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;flex:none}
-.user-name{font-size:13.5px;white-space:nowrap}
+.avatar{width:28px;height:28px;border-radius:50%;background:#e6d6fc;color:#7c3aed;display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex:none}
+.user-name{font-size:14.5px;font-weight:500;color:#1f2329;white-space:nowrap}
 .av-at{font-weight:800;font-size:16px;line-height:1;letter-spacing:0}
 .user-menu{position:absolute;top:46px;right:0;background:#fff;border-radius:10px;box-shadow:var(--shadow-md);border:1px solid var(--border);padding:6px;min-width:204px;z-index:80;display:none}
 .user-menu.open{display:block;animation:popIn .14s ease}
@@ -199,28 +199,49 @@ table.users{width:100%;border-collapse:collapse;min-width:900px}
 .empty-text{font-size:14px;color:var(--muted);margin-top:5px;line-height:1.6}
 .empty-actions{margin-top:14px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 
-/* ---------- generate page ---------- */
-.gen-card{padding:20px 22px 22px}
-.card-title{font-size:16px;font-weight:600;color:var(--text);margin:0}
-.card-desc{font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.55}
-.gen-form{display:grid;grid-template-columns:minmax(180px,1.1fr) 140px minmax(200px,1.4fr) auto;gap:14px;align-items:end;margin-top:16px}
+/* ---------- generate page (mirrors the live Reseller Panel layout) ---------- */
+.page-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.page-header h1{margin:0;font-size:32px;font-weight:700;color:#1f2329;line-height:1.3;letter-spacing:-.3px}
+.page-header .btn-primary{height:36px;padding:0 18px;border-radius:8px;font-size:14px}
 .field{min-width:0}
 .field label{display:block;font-size:13.5px;font-weight:500;color:var(--text-2);margin-bottom:6px}
 .field .opt{color:var(--muted-2);font-weight:400;margin-left:4px}
 .input,.select{width:100%;height:38px;border:1px solid #d9d9d9;border-radius:8px;padding:0 12px;font-family:inherit;font-size:14px;color:var(--text);background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
 .input::placeholder{color:#a0a7b3}
 .input:focus,.select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(22,119,255,.12)}
+.input:disabled,.select:disabled{background:#f5f5f5;color:#a0a7b3;cursor:not-allowed}
 .select{appearance:none;-webkit-appearance:none;padding-right:32px;cursor:pointer}
 .input.invalid,.select.invalid{border-color:var(--red);box-shadow:0 0 0 3px rgba(207,19,34,.10)}
 .select-wrap{position:relative}
 .select-caret{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:#8a93a2;pointer-events:none;display:inline-flex}
-.form-error{margin-top:12px;color:var(--red);font-size:13.5px;display:flex;align-items:center;gap:6px;line-height:1.5}
-.gen-submit{height:38px;padding:0 24px;border-radius:8px}
-.card-head-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 20px;border-bottom:1px solid var(--border-2);flex-wrap:wrap}
-.head-count{font-size:13px;color:var(--muted)}
-.users.gen-table{min-width:820px}
+.users.gen-table{min-width:900px;border-collapse:separate;border-spacing:0}
+.gen-table-card{padding:24px;margin-top:0;border-radius:12px}
+.gen-table thead th{background:#fafafa;height:54px;padding:0 16px;font-size:13.5px;font-weight:600;color:#1f2329;border-bottom:1px solid #f0f0f0;position:relative;letter-spacing:0}
+.gen-table thead th + th::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:1px;height:16px;background:#f0f0f0}
+.gen-table thead th:first-child{border-top-left-radius:6px;padding-left:16px}
+.gen-table thead th:last-child{border-top-right-radius:6px;text-align:left;padding-right:16px}
+.gen-table tbody td{padding:14px 16px;font-size:14px;color:#1f2329;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+.gen-table tbody td:first-child{padding-left:16px}
+.gen-table tbody td:last-child{text-align:left;padding-right:16px}
+.gen-table tbody tr:last-child td{border-bottom:0}
+.gen-table tbody tr.gen-empty-row td{border-bottom:1px solid #f0f0f0}
+.gen-table .row-actions{display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap}
+.gen-table .btn.pill{height:30px;padding:0 14px;font-size:13.5px}
+.gen-table .batch-no{font-weight:500;white-space:nowrap}
+.gen-empty{padding:46px 16px 48px;text-align:center}
+.gen-empty svg{margin:0 auto}
+.gen-empty-text{margin-top:10px;font-size:13px;color:#a6a6a6;line-height:1.5}
 .row-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .code-chip{font-family:var(--mono);font-size:13px;background:#f5f7fa;border:1px solid #e7ecf2;border-radius:6px;padding:2px 7px;color:#1f2937;white-space:nowrap}
+
+/* ---------- generate modal (same fields as the live modal) ---------- */
+.modal.modal-sm{width:min(520px,100%)}
+.gen-modal-body{padding:18px 24px 4px}
+.gen-alert{display:flex;align-items:flex-start;gap:8px;background:#fff2f0;border:1px solid #ffccc7;border-radius:8px;padding:9px 12px;margin-bottom:14px;color:#cf1322;font-size:13.5px;line-height:1.5}
+.gen-alert svg{flex:none;margin-top:2px}
+.gen-fields{display:flex;flex-direction:column;gap:14px}
+.gen-modal-footer{justify-content:flex-end}
+.gen-modal-footer .btn{min-width:76px}
 
 /* ---------- placeholder page ---------- */
 .placeholder-card{padding:44px 28px;text-align:center}
@@ -473,9 +494,6 @@ body.notes-on .note-pin{display:inline-flex}
 /* ---------- responsive ---------- */
 @media (max-width:1100px){
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .gen-form{grid-template-columns:1fr 130px}
-  .gen-form .field.remark{grid-column:1/-1}
-  .gen-form .gen-submit{grid-column:1/-1;justify-self:start}
 }
 @media (max-width:1024px){
   .sider{transform:translateX(-100%);box-shadow:none}
@@ -504,9 +522,11 @@ body.notes-on .note-pin{display:inline-flex}
   .modal-body{padding:14px 18px 6px}
   .modal-footer{padding:12px 18px 16px}
   .banner{flex-wrap:wrap}
-  .gen-form{grid-template-columns:1fr}
-  .gen-form .field.remark,.gen-form .gen-submit{grid-column:auto}
-  .gen-form .gen-submit{justify-self:stretch}
+  .page-header h1{font-size:26px;line-height:1.25}
+  .gen-table-card{padding:12px}
+  .gen-table thead th:first-child{padding-left:12px}
+  .gen-table thead th:last-child,
+  .gen-table tbody td:last-child{padding-right:12px}
   .modal .btn-primary.fixed{min-width:0}
   .proto-text{display:none}
   .dot-live{display:none}
@@ -569,21 +589,16 @@ body.notes-on .note-pin{display:inline-flex}
       <div class="header-right">
         <select class="lang-select" id="langSelect" aria-label="Language">
           <option value="en" selected>English</option>
-          <option value="pt">Português</option>
+          <option value="pt">Portuguese</option>
         </select>
         <button class="user-trigger" type="button" data-action="toggle-user-menu" aria-haspopup="menu" aria-expanded="false">
-          <span class="avatar" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9 5 4h14l1.5 5"/><path d="M4.5 9v10.5h15V9"/><path d="M9.5 19.5V14h5v5.5"/></svg></span>
-          <span class="user-name">devin@tvcinema.store</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          <span class="user-name">Devin</span>
+          <span class="avatar" aria-hidden="true">D</span>
         </button>
         <div class="user-menu" id="userMenu" role="menu">
           <button type="button" role="menuitem" data-action="user-menu-item" data-item="Profile">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             Profile
-          </button>
-          <button type="button" role="menuitem" data-action="user-menu-item" data-item="Account & Security">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
-            Account &amp; Security
           </button>
           <div class="user-menu-sep"></div>
           <button type="button" role="menuitem" class="danger" data-action="user-menu-item" data-item="Logout">
@@ -638,10 +653,11 @@ var PAGES = {
   users:        { title:'My Users' },
   agents:       { title:'Agent Management' },
   generate:     { title:'Generate Cards', parent:'cards' },
-  batches:      { title:'Card Batches',   parent:'cards' },
   cardsearch:   { title:'Card Search',    parent:'cards' },
   inbound:      { title:'Purchase Record',parent:'records' },
-  distribution: { title:'Sales Record',   parent:'records' }
+  distribution: { title:'Sales Record',   parent:'records' },
+  profile:      { title:'Profile',        parent:'profile' },
+  security:     { title:'Account & Security', parent:'profile' }
 };
 
 var ICON = {
@@ -739,7 +755,7 @@ var state = {
   modal:null, viewBatchId:null, recharge:emptyRecharge(),
   pendingUserId:null, openerUserId:null,
   cFilter:'all', cSearch:'',
-  gen:{ planId:'', qty:'1', remark:'', error:'', errorType:'' },
+  gen:{ planId:'', qty:'1', remark:'', error:'', errorType:'', loading:false },
   lastRecharged:null,
   openSubs:new Set(),
   siderOpen:false, controlsOpen:false,
@@ -747,7 +763,9 @@ var state = {
 };
 
 function userById(id){ for (var i=0;i<state.users.length;i++){ if (state.users[i].id === String(id)) return state.users[i]; } return null; }
-function availableCards(){ return state.cards.filter(function(c){ return c.status === 'UNUSED'; }); }
+function batchById(id){ for (var i=0;i<state.batches.length;i++){ if (state.batches[i].id === String(id)) return state.batches[i]; } return null; }
+function cardUsable(c){ var b = batchById(c.batchId); return c.status === 'UNUSED' && (!b || b.status !== 'DISABLED'); }
+function availableCards(){ return state.cards.filter(cardUsable); }
 function statusOf(u){
   if (u.expiresAt <= Date.now()) return 'expired';
   return dayOffset(u.expiresAt) <= EXPIRING_DAYS ? 'expiring' : 'active';
@@ -848,7 +866,7 @@ function resetData(scenario){
   state.cSearch = '';
   state.lastRecharged = null;
   state.pendingUserId = null;
-  state.gen = { planId:'', qty:'1', remark:'', error:'', errorType:'' };
+  state.gen = { planId:'', qty:'1', remark:'', error:'', errorType:'', loading:false };
   if (scenario > 0) seedCards(scenario);
 }
 function computeRecharge(u, card){
@@ -911,7 +929,8 @@ function renderSider(){
       menuBtn('users', 'My Users', myUsersExtra) +
       menuBtn('agents', 'Agent Management') +
       subGroup('records', 'Records', menuBtn('inbound','Purchase Record') + menuBtn('distribution','Sales Record')) +
-      subGroup('cards', 'Cards', menuBtn('generate','Generate Cards') + menuBtn('batches','Card Batches') + menuBtn('cardsearch','Card Search')) +
+      subGroup('cards', 'Cards', menuBtn('generate','Generate Cards') + menuBtn('cardsearch','Card Search')) +
+      subGroup('profile', 'Profile', menuBtn('profile','Profile') + menuBtn('security','Account & Security')) +
     '</nav>';
   document.getElementById('sider').innerHTML = html;
   syncSider();
@@ -1052,34 +1071,47 @@ function updateUsersList(){
 }
 
 /* =========================================================
-   Generate Cards page
+   Generate Cards page — strictly mirrors the live Reseller Panel:
+   title + Generate button, table with Batch No / Plan / Quantity /
+   Used / Unused / Status / Action, and the Ant-style “No data”
+   empty state. Batches are created from the Generate modal only.
    ========================================================= */
+function emptyNoDataSVG(){
+  return '<svg width="64" height="41" viewBox="0 0 64 41" aria-hidden="true"><g transform="translate(0 1)" fill="none" fill-rule="evenodd">' +
+    '<ellipse fill="#f5f5f5" cx="32" cy="33" rx="32" ry="7"/>' +
+    '<g fill-rule="nonzero" stroke="#d9d9d9">' +
+      '<path d="M55 12.76 44.854 1.258C44.367.474 43.656 0 42.907 0H21.093c-.749 0-1.46.474-1.947 1.257L9 12.761V22h46v-9.24z"/>' +
+      '<path d="M41.613 15.931c0-1.605.994-2.93 2.227-2.931H55v18.137C55 33.26 53.68 35 52.05 35h-40.1C10.32 35 9 33.259 9 31.137V13h11.16c1.233 0 2.227 1.323 2.227 2.928v.022c0 1.605 1.005 2.901 2.237 2.901h14.752c1.232 0 2.237-1.308 2.237-2.913v-.007z" fill="#fafafa"/>' +
+    '</g></g></svg>';
+}
 function genTableHTML(){
+  var head = '<thead><tr><th>Batch No</th><th>Plan</th><th>Quantity</th><th>Used</th><th>Unused</th><th>Status</th><th>Action</th></tr></thead>';
   if (!state.batches.length){
-    return '<div class="empty-table" style="padding:38px 20px">' +
-      '<div class="empty-art">' + svg('card', 26) + '</div>' +
-      '<div class="empty-title">No card batches yet</div>' +
-      '<div class="empty-text">Generate your first batch above. New cards become available on My Users immediately.</div>' +
-    '</div>';
+    return '<div class="table-wrap"><table class="users gen-table">' + head +
+      '<tbody><tr class="gen-empty-row"><td colspan="7" style="padding:0"><div class="gen-empty">' + emptyNoDataSVG() +
+        '<div class="gen-empty-text">No data</div></div></td></tr></tbody></table></div>';
   }
   var rows = state.batches.map(function(b){
     var plan = PLANS[b.planId];
     var used = state.cards.filter(function(c){ return c.batchId === b.id && c.status === 'USED'; }).length;
     var unused = Math.max(b.qty - used, 0);
+    var locked = b.status === 'DISABLED';
+    var statusTag = locked
+      ? '<span class="tag tag-neutral tag-sm"><span class="dot"></span>Disabled</span>'
+      : '<span class="tag tag-active tag-sm"><span class="dot"></span>Active</span>';
     return '<tr>' +
-      '<td><span class="code-chip">' + b.batchNo + '</span></td>' +
-      '<td><span class="plan-name">' + plan.name + '</span><span class="cell-sub">' + plan.days + ' days</span></td>' +
+      '<td><span class="batch-no">' + b.batchNo + '</span></td>' +
+      '<td>' + plan.name + '</td>' +
       '<td>' + b.qty + '</td><td>' + used + '</td><td>' + unused + '</td>' +
-      '<td><span class="tag tag-active"><span class="dot"></span>Active</span></td>' +
+      '<td>' + statusTag + '</td>' +
       '<td><div class="row-actions">' +
-        '<button type="button" class="btn btn-default pill" data-action="view-batch" data-batch="' + b.id + '">View cards</button>' +
+        '<button type="button" class="btn btn-default pill" data-action="view-batch" data-batch="' + b.id + '">View Cards</button>' +
         '<button type="button" class="btn btn-default pill" data-action="export-batch" data-batch="' + b.id + '">Export</button>' +
+        '<button type="button" class="btn btn-default pill" data-action="lock-batch" data-batch="' + b.id + '">' + (locked ? 'Unlock' : 'Lock') + '</button>' +
       '</div></td>' +
     '</tr>';
   }).join('');
-  return '<div class="table-wrap"><table class="users gen-table">' +
-    '<thead><tr><th>Batch No</th><th>Plan</th><th>Quantity</th><th>Used</th><th>Unused</th><th>Status</th><th>Action</th></tr></thead>' +
-    '<tbody>' + rows + '</tbody></table></div>';
+  return '<div class="table-wrap"><table class="users gen-table">' + head + '<tbody>' + rows + '</tbody></table></div>';
 }
 function generateHTML(){
   var pending = state.pendingUserId ? userById(state.pendingUserId) : null;
@@ -1093,43 +1125,17 @@ function generateHTML(){
         (ready ? 'A recharge card is ready. Continue to apply it to this user’s account.'
                : 'Generate at least one recharge card, then continue the recharge for this user.') +
       '</div>' +
-      '<button type="button" class="btn ' + (ready ? 'btn-primary' : 'btn-default') + ' btn-sm" data-action="continue-pending" ' + (ready ? '' : 'disabled') + '>' +
-        (ready ? 'Continue recharge ' + svg('arrowRight', 15) : 'Generate a card first') +
+      '<button type="button" class="btn ' + (ready ? 'btn-primary' : 'btn-default') + ' btn-sm" data-action="' + (ready ? 'continue-pending' : 'open-generate') + '">' +
+        (ready ? 'Continue recharge ' + svg('arrowRight', 15) : 'Generate cards') +
       '</button>' +
       '<button type="button" class="icon-btn" data-action="dismiss-pending" aria-label="Dismiss pending recharge">' + svg('x', 16) + '</button>' +
     '</div>';
   }
-  var err = state.gen.error;
-  var planOpts = '<option value="">Select plan</option>' + PLAN_ORDER.map(function(id){
-    var p = PLANS[id];
-    return '<option value="' + id + '" ' + (state.gen.planId === id ? 'selected' : '') + '>' + p.name + ' · ' + p.days + ' days</option>';
-  }).join('');
   return '<div class="page">' +
-    '<div class="page-head"><h1>Generate Cards</h1>' +
-      '<p class="page-sub">Create recharge cards from your available stock. Every unused card you generate here can be applied directly to a user on My Users.</p></div>' +
+    '<div class="page-header"><h1>Generate Cards</h1>' +
+      '<button type="button" class="btn btn-primary" data-action="open-generate">Generate</button></div>' +
     pendingBanner +
-    '<div class="card gen-card">' +
-      '<h3 class="card-title">Create a card batch</h3>' +
-      '<p class="card-desc">Pick a plan and quantity. Cards are generated as unused and become selectable in the direct recharge picker.</p>' +
-      '<form id="generateForm" novalidate autocomplete="off">' +
-        '<div class="gen-form">' +
-          '<div class="field"><label for="genPlan">Plan</label><div class="select-wrap">' +
-            '<select id="genPlan" class="select ' + (state.gen.errorType === 'plan' ? 'invalid' : '') + '">' + planOpts + '</select>' +
-            '<span class="select-caret">' + svg('chevronDown', 16) + '</span></div></div>' +
-          '<div class="field"><label for="genQty">Quantity</label>' +
-            '<input id="genQty" class="input ' + (state.gen.errorType === 'qty' ? 'invalid' : '') + '" type="number" min="1" max="50" step="1" inputmode="numeric" value="' + esc(state.gen.qty) + '" /></div>' +
-          '<div class="field remark"><label for="genRemark">Remark <span class="opt">Optional</span></label>' +
-            '<input id="genRemark" class="input" type="text" maxlength="40" placeholder="e.g. December stock" value="' + esc(state.gen.remark) + '" /></div>' +
-          '<button type="submit" class="btn btn-primary gen-submit">Generate</button>' +
-        '</div>' +
-        (err ? '<div class="form-error" id="genError" role="alert">' + svg('alert', 15) + '<span>' + esc(err) + '</span></div>' : '') +
-      '</form>' +
-    '</div>' +
-    '<div class="card table-card">' +
-      '<div class="card-head-row"><h3 class="card-title">Card Batches</h3>' +
-        '<span class="head-count">' + state.batches.length + ' batch' + (state.batches.length === 1 ? '' : 'es') + ' · ' + avail + ' unused card' + (avail === 1 ? '' : 's') + '</span></div>' +
-      genTableHTML() +
-    '</div>' +
+    '<div class="card table-card gen-table-card">' + genTableHTML() + '</div>' +
   '</div>';
 }
 function placeholderHTML(meta){
@@ -1155,30 +1161,89 @@ function clearGenError(){
   if (planEl) planEl.classList.remove('invalid');
   if (qtyEl) qtyEl.classList.remove('invalid');
 }
+function generateModalHTML(){
+  var g = state.gen;
+  var loading = g.loading;
+  var planOpts = '<option value="">Select plan</option>' + PLAN_ORDER.map(function(id){
+    var p = PLANS[id];
+    return '<option value="' + id + '" ' + (g.planId === id ? 'selected' : '') + '>' + p.name + '</option>';
+  }).join('');
+  return '<div class="overlay">' +
+    '<div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="genTitle" tabindex="-1">' +
+      '<div class="modal-head">' +
+        '<h2 class="modal-title" id="genTitle">Generate Cards</h2>' +
+        '<button type="button" class="icon-btn modal-close" data-action="close-modal" aria-label="Close" ' + (loading ? 'disabled' : '') + '>' + svg('x', 20) + '</button>' +
+      '</div>' +
+      '<div class="modal-body gen-modal-body">' +
+        (g.error ? '<div class="gen-alert" id="genError" role="alert">' + svg('alert', 15) + '<span>' + esc(g.error) + '</span></div>' : '') +
+        '<form id="generateForm" novalidate autocomplete="off">' +
+          '<div class="gen-fields">' +
+            '<div class="field"><label for="genPlan">Plan</label><div class="select-wrap">' +
+              '<select id="genPlan" class="select ' + (g.errorType === 'plan' ? 'invalid' : '') + '" ' + (loading ? 'disabled' : '') + '>' + planOpts + '</select>' +
+              '<span class="select-caret">' + svg('chevronDown', 16) + '</span></div></div>' +
+            '<div class="field"><label for="genQty">Quantity</label>' +
+              '<input id="genQty" class="input ' + (g.errorType === 'qty' ? 'invalid' : '') + '" type="number" min="1" max="50" step="1" inputmode="numeric" value="' + esc(g.qty) + '" ' + (loading ? 'disabled' : '') + ' /></div>' +
+            '<div class="field"><label for="genRemark">Remark</label>' +
+              '<input id="genRemark" class="input" type="text" maxlength="40" placeholder="Optional" value="' + esc(g.remark) + '" ' + (loading ? 'disabled' : '') + ' /></div>' +
+          '</div>' +
+          '<button type="submit" hidden aria-hidden="true" tabindex="-1" style="display:none"></button>' +
+        '</form>' +
+      '</div>' +
+      '<div class="modal-footer gen-modal-footer">' +
+        '<button type="button" class="btn btn-default" data-action="close-modal" ' + (loading ? 'disabled' : '') + '>Cancel</button>' +
+        '<button type="submit" form="generateForm" class="btn btn-primary" ' + (loading ? 'disabled' : '') + '>' +
+          (loading ? '<span class="loading-spinner" aria-hidden="true"></span> Generating…' : 'Generate') + '</button>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+function openGenerateModal(){
+  if (state.modal && state.modal.type === 'generate') return;
+  if (state.recharge && state.recharge.loading) return;
+  state.gen.error = '';
+  state.gen.errorType = '';
+  state.gen.loading = false;
+  state.openerUserId = null;
+  state.modal = { type:'generate' };
+  document.body.classList.add('no-scroll');
+  renderModal();
+  focusModal();
+  focusSelector('#genPlan');
+}
 function handleGenerate(){
+  if (state.gen.loading) return;
   var planId = state.gen.planId;
   var raw = String(state.gen.qty).trim();
   var qty = Number(raw);
   var err = '', type = '';
-  if (!planId || !PLANS[planId]){ err = 'Please select a plan.'; type = 'plan'; }
-  else if (!/^\d+$/.test(raw) || !Number.isInteger(qty) || qty < 1){ err = 'Quantity must be a whole number of at least 1.'; type = 'qty'; }
+  if (!planId || !PLANS[planId]){ err = 'Please select plan and quantity.'; type = 'plan'; }
+  else if (raw === '' || !/^\d+$/.test(raw) || qty < 1){ err = 'Quantity must be greater than 0.'; type = 'qty'; }
   else if (qty > 50){ err = 'You can generate up to 50 cards in one batch.'; type = 'qty'; }
   if (err){
     state.gen.error = err;
     state.gen.errorType = type;
-    renderPage();
+    renderModal();
     var f = document.querySelector(type === 'plan' ? '#genPlan' : '#genQty');
     if (f) f.focus();
     return;
   }
-  var plan = PLANS[planId];
-  createBatch(planId, qty, String(state.gen.remark || '').trim());
-  state.gen.remark = '';
   state.gen.error = '';
   state.gen.errorType = '';
-  renderSider();
-  renderPage();
-  toast(qty + ' card' + (qty > 1 ? 's' : '') + ' generated · ' + plan.name + ' · ' + fmtDate(Date.now()), 'success');
+  state.gen.loading = true;
+  renderModal();
+  setTimeout(function(){
+    var plan = PLANS[planId];
+    createBatch(planId, qty, String(state.gen.remark || '').trim());
+    state.gen.remark = '';
+    state.gen.loading = false;
+    state.modal = null;
+    document.body.classList.remove('no-scroll');
+    renderModal();
+    renderSider();
+    renderPage();
+    toast(qty + ' card' + (qty > 1 ? 's' : '') + ' generated · ' + plan.name + ' · ' + fmtDate(Date.now()), 'success');
+    focusSelector('[data-action="open-generate"]');
+  }, 650);
 }
 
 /* =========================================================
@@ -1252,7 +1317,8 @@ function pickerData(u){
   state.batches.forEach(function(b){
     var plan = PLANS[b.planId];
     var cards = state.cards.filter(function(c){ return c.batchId === b.id; });
-    var unusedCards = cards.filter(function(c){ return c.status === 'UNUSED'; });
+    var locked = b.status === 'DISABLED';
+    var unusedCards = locked ? [] : cards.filter(function(c){ return c.status === 'UNUSED'; });
     var used = cards.length - unusedCards.length;
     var textMatch = !q || b.batchNo.toLowerCase().indexOf(q) !== -1 || (b.remark || '').toLowerCase().indexOf(q) !== -1 || plan.name.toLowerCase().indexOf(q) !== -1;
     var codeMatches = q ? unusedCards.filter(function(c){ return c.code.toLowerCase().indexOf(q) !== -1; }) : [];
@@ -1264,7 +1330,7 @@ function pickerData(u){
     var byCode = !!q && !textMatch && codeMatches.length > 0;
     rows.push({
       batch:b, plan:plan, cards:cards, unusedCards:unusedCards, unused:unusedCards.length, used:used, total:cards.length,
-      same:b.planId === u.planId, byCode:byCode, visibleCards:byCode ? codeMatches : unusedCards
+      locked:locked, same:b.planId === u.planId, byCode:byCode, visibleCards:byCode ? codeMatches : unusedCards
     });
   });
   rows.sort(function(a,b){
@@ -1280,7 +1346,7 @@ function pickerData(u){
     return avail.some(function(c){ return c.planId === pid; });
   });
   var inStockBatches = state.batches.filter(function(b){
-    return state.cards.some(function(c){ return c.batchId === b.id && c.status === 'UNUSED'; });
+    return b.status !== 'DISABLED' && state.cards.some(function(c){ return c.batchId === b.id && c.status === 'UNUSED'; });
   }).length;
   return { avail:avail, rows:rows, plansPresent:plansPresent, inStockBatches:inStockBatches };
 }
@@ -1293,6 +1359,8 @@ function batchHTML(row){
   if (hasStock){
     sub = '<b class="stock-ok">' + row.unused + ' unused</b> of ' + row.total + ' · Generated ' + fmtDate(b.createdAt) +
       (b.remark ? ' · “' + esc(b.remark) + '”' : '');
+  } else if (row.locked){
+    sub = '<span class="stock-none">Locked</span> · cards in this batch cannot be used';
   } else {
     sub = '<span class="stock-none">No stock</span> · all ' + row.total + ' card' + (row.total === 1 ? '' : 's') + ' used';
   }
@@ -1307,7 +1375,7 @@ function batchHTML(row){
   return '<div class="batch ' + (open ? 'open ' : '') + (hasStock ? '' : 'exhausted ') + (selectedHere ? 'has-selected' : '') + '" data-batch="' + b.id + '">' +
     '<button type="button" class="batch-head" data-action="toggle-batch" data-batch="' + b.id + '" aria-expanded="' + (open ? 'true' : 'false') + '"' +
       (hasStock ? (open ? ' aria-controls="batchBody-' + b.id + '"' : '') : ' disabled') +
-      ' title="' + (hasStock ? (open ? 'Hide cards in this batch' : 'Show unused cards in this batch') : 'No unused cards left in this batch') + '">' +
+      ' title="' + (hasStock ? (open ? 'Hide cards in this batch' : 'Show unused cards in this batch') : (row.locked ? 'Batch is locked — unlock it in Generate Cards to use its cards' : 'No unused cards left in this batch')) + '">' +
       '<span class="batch-chev" aria-hidden="true">' + chev + '</span>' +
       '<span class="batch-main">' +
         '<span class="batch-top">' +
@@ -1545,7 +1613,7 @@ function viewBatchHTML(){
   return '<div class="overlay">' +
     '<div class="modal modal-md" role="dialog" aria-modal="true" aria-labelledby="vbTitle" tabindex="-1">' +
       '<div class="modal-head">' +
-        '<div><h2 class="modal-title" id="vbTitle">Batch cards</h2>' +
+        '<div><h2 class="modal-title" id="vbTitle">Batch Cards</h2>' +
           '<p class="modal-sub">' + b.batchNo + ' · ' + plan.name + ' · ' + b.qty + ' card' + (b.qty === 1 ? '' : 's') + '</p></div>' +
         '<button type="button" class="icon-btn modal-close" data-action="close-modal" aria-label="Close">' + svg('x', 20) + '</button>' +
       '</div>' +
@@ -1564,6 +1632,7 @@ function renderModal(){
   var root = document.getElementById('modalRoot');
   if (!state.modal){ root.innerHTML = ''; return; }
   if (state.modal.type === 'recharge'){ root.innerHTML = rechargeModalHTML(); return; }
+  if (state.modal.type === 'generate'){ root.innerHTML = generateModalHTML(); return; }
   if (state.modal.type === 'viewBatch'){ root.innerHTML = viewBatchHTML(); return; }
   root.innerHTML = '';
 }
@@ -1590,7 +1659,7 @@ function openViewBatch(batchId){
 function selectCard(cardId){
   var r = state.recharge;
   if (!r || r.step !== 1 || r.loading) return;
-  var card = state.cards.find(function(c){ return c.id === cardId && c.status === 'UNUSED'; });
+  var card = state.cards.find(function(c){ return c.id === cardId && cardUsable(c); });
   if (!card) return;
   var prevScroll = 0;
   var listEl = document.getElementById('batchList');
@@ -1620,6 +1689,7 @@ function closeModal(){
   if (state.recharge && state.recharge.loading) return;
   var m = state.modal;
   if (!m) return;
+  if (m.type === 'generate' && state.gen.loading) return;
   var flashUser = null;
   if (m.type === 'recharge' && state.recharge.step === 3){ flashUser = state.recharge.userId; }
   state.modal = null;
@@ -1668,7 +1738,7 @@ function completeRecharge(){
   var r = state.recharge;
   var u = userById(r.userId);
   var card = state.cards.find(function(c){ return c.id === r.cardId; });
-  if (!u || !card || card.status !== 'UNUSED'){
+  if (!u || !card || !cardUsable(card)){
     r.loading = false;
     r.error = 'This card is no longer available. Go back and choose another card.';
     r.step = 2;
@@ -1836,6 +1906,7 @@ document.addEventListener('click', function(e){
   if (!(t instanceof Element)) return;
 
   if (t.classList.contains('overlay')){
+    if (state.modal && state.modal.type === 'generate' && state.gen.loading) return;
     if (state.modal && state.modal.type === 'recharge' && state.recharge.loading) return;
     closeModal();
     return;
@@ -1882,10 +1953,25 @@ function handleAction(action, el, e){
       el.setAttribute('aria-expanded', open ? 'true' : 'false');
       break;
     }
-    case 'user-menu-item':
+    case 'user-menu-item': {
+      var item = el.getAttribute('data-item');
       closeUserMenu();
-      toast(el.getAttribute('data-item') + ' is not part of this prototype.', 'info');
+      if (item === 'Profile'){ navigate('profile'); }
+      else { toast(item + ' is not part of this prototype.', 'info'); }
       break;
+    }
+    case 'open-generate':
+      openGenerateModal();
+      break;
+    case 'lock-batch': {
+      var lb = batchById(el.getAttribute('data-batch'));
+      if (!lb) return;
+      lb.status = lb.status === 'DISABLED' ? 'ACTIVE' : 'DISABLED';
+      renderSider();
+      renderPage();
+      toast(lb.batchNo + (lb.status === 'DISABLED' ? ' locked · its cards can no longer be used.' : ' unlocked · its unused cards are available again.'), 'info');
+      break;
+    }
     case 'stat-all':
       state.tab = 'all';
       renderPage();
@@ -1982,7 +2068,7 @@ function handleAction(action, el, e){
     case 'recharge-next': {
       var r1 = state.recharge;
       if (!r1 || r1.loading || r1.step !== 1 || !r1.cardId) return;
-      var card = state.cards.find(function(c){ return c.id === r1.cardId && c.status === 'UNUSED'; });
+      var card = state.cards.find(function(c){ return c.id === r1.cardId && cardUsable(c); });
       if (!card) return;
       r1.step = 2;
       r1.error = '';
@@ -2056,7 +2142,10 @@ document.addEventListener('input', function(e){
 document.addEventListener('change', function(e){
   var t = e.target;
   if (!(t instanceof Element)) return;
-  if (t.id === 'langSelect'){
+  if (t.id === 'genPlan'){
+    state.gen.planId = t.value;
+    clearGenError();
+  } else if (t.id === 'langSelect'){
     if (t.value !== 'en'){
       toast('This prototype includes English strings only. Portuguese reuses the existing i18n keys.', 'info');
       t.value = 'en';
@@ -2077,6 +2166,7 @@ document.addEventListener('keydown', function(e){
   if (e.key === 'Escape'){
     if (state.modal){
       if (state.recharge && state.recharge.loading) return;
+      if (state.modal.type === 'generate' && state.gen.loading) return;
       closeModal();
     } else if (state.notesOpen){
       state.notesOpen = false;
