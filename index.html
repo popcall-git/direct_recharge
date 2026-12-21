@@ -240,8 +240,10 @@ table.users{width:100%;border-collapse:collapse;min-width:900px}
 .gen-alert{display:flex;align-items:flex-start;gap:8px;background:#fff2f0;border:1px solid #ffccc7;border-radius:8px;padding:9px 12px;margin-bottom:14px;color:#cf1322;font-size:13.5px;line-height:1.5}
 .gen-alert svg{flex:none;margin-top:2px}
 .gen-fields{display:flex;flex-direction:column;gap:14px}
+.available-hint{margin-top:14px;font-size:13.5px;line-height:1.5;color:#8c8c8c}
 .gen-modal-footer{justify-content:flex-end}
 .gen-modal-footer .btn{min-width:76px}
+.gen-status{font-size:13.5px;color:#1f2329;white-space:nowrap}
 
 /* ---------- placeholder page ---------- */
 .placeholder-card{padding:44px 28px;text-align:center}
@@ -415,12 +417,25 @@ table.users{width:100%;border-collapse:collapse;min-width:900px}
 .how-step{display:inline-flex;align-items:center;gap:5px;background:#f5f8fc;border:1px solid #e3eaf3;border-radius:999px;padding:4px 9px;white-space:nowrap}
 .how-step b{display:inline-flex;width:16px;height:16px;border-radius:50%;background:#dbeafe;color:#1d4ed8;font-size:11px;align-items:center;justify-content:center;font-weight:700;line-height:1;flex:none}
 .how-arrow{color:#b3bfd0;display:inline-flex}
+/* ---------- Generate Cards: Batch Cards modal (mirrors live panel) ---------- */
+.vb-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.select.vb-select{width:160px;height:32px;font-size:13.5px;padding:0 28px 0 11px}
+.select.vb-select + .select-caret{right:9px}
 .vb-table-wrap{overflow-x:auto;border:1px solid #eef1f5;border-radius:10px}
-table.vb-table{min-width:600px}
-.vb-table th,.vb-table td{padding:10px 14px!important;font-size:13.5px}
+table.vb-table{min-width:760px;width:100%}
+.vb-table th,.vb-table td{padding:11px 14px!important;font-size:13.5px}
 .vb-table th:first-child,.vb-table td:first-child{padding-left:14px!important}
 .vb-table th:last-child,.vb-table td:last-child{padding-right:14px!important;text-align:left}
-.vb-table th:nth-child(2),.vb-table td:nth-child(2){width:96px}
+.vb-table .btn.pill{height:28px;padding:0 12px;font-size:13px}
+.vb-table .btn.pill:disabled{opacity:.45;cursor:not-allowed}
+.vb-table .code-chip{font-size:12.5px}
+.vb-date{white-space:nowrap;color:#4b5563}
+.vb-empty{padding:38px 16px;text-align:center;color:#a6a6a6;font-size:13.5px}
+.vb-zero{padding:22px 16px;text-align:center;color:#a6a6a6}
+.vb-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 4px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+.vb-size{display:inline-flex;align-items:center;gap:8px}
+.select.vb-size-select{width:auto;height:30px;font-size:13px;padding:0 28px 0 10px}
+.vb-footer .pager button{width:28px;height:28px;border-radius:6px}
 
 /* ---------- design notes ---------- */
 .note-pin{display:none;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#7c3aed;color:#fff;font-size:11px;font-weight:700;line-height:1;flex:none;border:2px solid #fff;box-shadow:0 1px 4px rgba(109,40,217,.42);cursor:pointer;vertical-align:middle;margin-left:6px;padding:0;font-family:inherit;animation:pinPop .2s ease both}
@@ -747,12 +762,17 @@ var NOTES = [
 function emptyRecharge(){
   return { step:1, userId:null, cardId:null, openBatchId:null, loading:false, result:null, error:'' };
 }
+/* Live panel loads these from GET /api/v1/dashboard/stock (availableQty per plan);
+   the prototype keeps the same shape locally so “Available: N” and the
+   “Quantity exceeds available stock.” rule can be exercised. */
+function defaultPlanStock(){ return { m1:50, m3:30, m6:20, m12:10 }; }
+function emptyVb(){ return { status:'', page:1, limit:20 }; }
 var state = {
   page:'users',
   users:[], batches:[], cards:[], seq:0, cardSeq:0,
   scenario:0,
   tab:'all', search:'',
-  modal:null, viewBatchId:null, recharge:emptyRecharge(),
+  modal:null, viewBatchId:null, vb:emptyVb(), planStock:defaultPlanStock(), recharge:emptyRecharge(),
   pendingUserId:null, openerUserId:null,
   cFilter:'all', cSearch:'',
   gen:{ planId:'', qty:'1', remark:'', error:'', errorType:'', loading:false },
@@ -865,6 +885,8 @@ function resetData(scenario){
   state.cFilter = 'all';
   state.cSearch = '';
   state.lastRecharged = null;
+  state.planStock = defaultPlanStock();
+  state.vb = emptyVb();
   state.pendingUserId = null;
   state.gen = { planId:'', qty:'1', remark:'', error:'', errorType:'', loading:false };
   if (scenario > 0) seedCards(scenario);
@@ -1095,15 +1117,12 @@ function genTableHTML(){
     var plan = PLANS[b.planId];
     var used = state.cards.filter(function(c){ return c.batchId === b.id && c.status === 'USED'; }).length;
     var unused = Math.max(b.qty - used, 0);
-    var locked = b.status === 'DISABLED';
-    var statusTag = locked
-      ? '<span class="tag tag-neutral tag-sm"><span class="dot"></span>Disabled</span>'
-      : '<span class="tag tag-active tag-sm"><span class="dot"></span>Active</span>';
+    var locked = String(b.status).toUpperCase() === 'DISABLED';
     return '<tr>' +
       '<td><span class="batch-no">' + b.batchNo + '</span></td>' +
       '<td>' + plan.name + '</td>' +
       '<td>' + b.qty + '</td><td>' + used + '</td><td>' + unused + '</td>' +
-      '<td>' + statusTag + '</td>' +
+      '<td><span class="gen-status">' + esc(String(b.status).toUpperCase()) + '</span></td>' +
       '<td><div class="row-actions">' +
         '<button type="button" class="btn btn-default pill" data-action="view-batch" data-batch="' + b.id + '">View Cards</button>' +
         '<button type="button" class="btn btn-default pill" data-action="export-batch" data-batch="' + b.id + '">Export</button>' +
@@ -1156,10 +1175,23 @@ function clearGenError(){
   state.gen.errorType = '';
   var el = document.getElementById('genError');
   if (el && el.parentNode) el.parentNode.removeChild(el);
-  var planEl = document.getElementById('genPlan');
-  var qtyEl = document.getElementById('genQty');
-  if (planEl) planEl.classList.remove('invalid');
-  if (qtyEl) qtyEl.classList.remove('invalid');
+}
+function genAvailableQty(){
+  var pid = state.gen.planId;
+  if (!pid || !PLANS[pid]) return null;
+  var a = state.planStock[pid];
+  return typeof a === 'number' ? a : null;
+}
+function genAvailText(){
+  var a = genAvailableQty();
+  return a === null ? '' : 'Available: ' + a;
+}
+function updateGenAvail(){
+  var el = document.getElementById('genAvail');
+  if (!el) return;
+  var txt = genAvailText();
+  el.textContent = txt;
+  el.style.display = txt ? '' : 'none';
 }
 function generateModalHTML(){
   var g = state.gen;
@@ -1168,6 +1200,7 @@ function generateModalHTML(){
     var p = PLANS[id];
     return '<option value="' + id + '" ' + (g.planId === id ? 'selected' : '') + '>' + p.name + '</option>';
   }).join('');
+  var availTxt = genAvailText();
   return '<div class="overlay">' +
     '<div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="genTitle" tabindex="-1">' +
       '<div class="modal-head">' +
@@ -1179,20 +1212,21 @@ function generateModalHTML(){
         '<form id="generateForm" novalidate autocomplete="off">' +
           '<div class="gen-fields">' +
             '<div class="field"><label for="genPlan">Plan</label><div class="select-wrap">' +
-              '<select id="genPlan" class="select ' + (g.errorType === 'plan' ? 'invalid' : '') + '" ' + (loading ? 'disabled' : '') + '>' + planOpts + '</select>' +
+              '<select id="genPlan" class="select" ' + (loading ? 'disabled' : '') + '>' + planOpts + '</select>' +
               '<span class="select-caret">' + svg('chevronDown', 16) + '</span></div></div>' +
             '<div class="field"><label for="genQty">Quantity</label>' +
-              '<input id="genQty" class="input ' + (g.errorType === 'qty' ? 'invalid' : '') + '" type="number" min="1" max="50" step="1" inputmode="numeric" value="' + esc(g.qty) + '" ' + (loading ? 'disabled' : '') + ' /></div>' +
+              '<input id="genQty" class="input" type="number" min="1" step="1" inputmode="numeric" value="' + esc(g.qty) + '" ' + (loading ? 'disabled' : '') + ' /></div>' +
             '<div class="field"><label for="genRemark">Remark</label>' +
               '<input id="genRemark" class="input" type="text" maxlength="40" placeholder="Optional" value="' + esc(g.remark) + '" ' + (loading ? 'disabled' : '') + ' /></div>' +
           '</div>' +
+          '<div class="available-hint" id="genAvail" style="' + (availTxt ? '' : 'display:none') + '">' + esc(availTxt) + '</div>' +
           '<button type="submit" hidden aria-hidden="true" tabindex="-1" style="display:none"></button>' +
         '</form>' +
       '</div>' +
       '<div class="modal-footer gen-modal-footer">' +
         '<button type="button" class="btn btn-default" data-action="close-modal" ' + (loading ? 'disabled' : '') + '>Cancel</button>' +
         '<button type="submit" form="generateForm" class="btn btn-primary" ' + (loading ? 'disabled' : '') + '>' +
-          (loading ? '<span class="loading-spinner" aria-hidden="true"></span> Generating…' : 'Generate') + '</button>' +
+          (loading ? '<span class="loading-spinner" aria-hidden="true"></span> Generate' : 'Generate') + '</button>' +
       '</div>' +
     '</div>' +
   '</div>';
@@ -1212,19 +1246,19 @@ function openGenerateModal(){
 }
 function handleGenerate(){
   if (state.gen.loading) return;
+  /* Same validation order and copy as the live GenerateCards component. */
   var planId = state.gen.planId;
   var raw = String(state.gen.qty).trim();
-  var qty = Number(raw);
-  var err = '', type = '';
-  if (!planId || !PLANS[planId]){ err = 'Please select plan and quantity.'; type = 'plan'; }
-  else if (raw === '' || !/^\d+$/.test(raw) || qty < 1){ err = 'Quantity must be greater than 0.'; type = 'qty'; }
-  else if (qty > 50){ err = 'You can generate up to 50 cards in one batch.'; type = 'qty'; }
+  var qty = raw === '' ? 0 : Number(raw);
+  var avail = (planId && PLANS[planId] && typeof state.planStock[planId] === 'number') ? state.planStock[planId] : null;
+  var err = '';
+  if (!planId || !PLANS[planId] || !qty) err = 'Please select plan and quantity.';
+  else if (qty <= 0) err = 'Quantity must be greater than 0.';
+  else if (avail !== null && qty > avail) err = 'Quantity exceeds available stock.';
   if (err){
     state.gen.error = err;
-    state.gen.errorType = type;
+    state.gen.errorType = '';
     renderModal();
-    var f = document.querySelector(type === 'plan' ? '#genPlan' : '#genQty');
-    if (f) f.focus();
     return;
   }
   state.gen.error = '';
@@ -1234,6 +1268,7 @@ function handleGenerate(){
   setTimeout(function(){
     var plan = PLANS[planId];
     createBatch(planId, qty, String(state.gen.remark || '').trim());
+    state.planStock[planId] = Math.max(0, (state.planStock[planId] || 0) - qty);
     state.gen.remark = '';
     state.gen.loading = false;
     state.modal = null;
@@ -1596,37 +1631,114 @@ function rechargeModalHTML(){
     '</div>' +
   '</div>';
 }
+/* Batch Cards modal — mirrors the live GenerateCards component:
+   status select (All Status / INIT / ACTIVATED / USED / DISABLED / EXPIRED),
+   columns Card No / Status / Used By / Used Time / Action, per-card Lock/Unlock
+   (disabled for USED and EXPIRED), pagination with page-size changer. */
+function cardStatusLabel(st){
+  var s = String(st == null ? '' : st).trim().toUpperCase();
+  if (s === '0') return 'ACTIVATED';
+  if (s === '1') return 'USED';
+  if (s === '2') return 'EXPIRED';
+  if (s === 'UNUSED') return 'INIT';
+  return s || '-';
+}
+function fmtDateTime(ts){
+  if (ts == null || ts === '') return '-';
+  var d = new Date(typeof ts === 'number' ? ts : (/^\d+$/.test(String(ts).trim()) ? Number(ts) : String(ts).replace(' ', 'T')));
+  if (isNaN(d.getTime())) return String(ts);
+  return d.toLocaleString('en-US');
+}
+var VB_STATUSES = ['INIT','ACTIVATED','USED','DISABLED','EXPIRED'];
+function vbFooterHTML(total, page, limit, pages){
+  var pageBtns = '';
+  for (var i=1;i<=pages;i++){
+    pageBtns += '<button type="button" class="' + (i === page ? 'cur' : '') + '" data-action="vb-page" data-page="' + i + '" aria-label="Page ' + i + '"' + (i === page ? ' aria-current="page"' : '') + '>' + i + '</button>';
+  }
+  var sizeOpts = [10,20,50].map(function(n){
+    return '<option value="' + n + '"' + (n === limit ? ' selected' : '') + '>' + n + ' / page</option>';
+  }).join('');
+  return '<div class="vb-footer">' +
+    '<div class="vb-size"><span>Total ' + total + '</span>' +
+      '<div class="select-wrap"><select id="vbSize" class="select vb-size-select" aria-label="Rows per page">' + sizeOpts + '</select>' +
+      '<span class="select-caret">' + svg('chevronDown', 13) + '</span></div></div>' +
+    '<div class="pager" aria-label="Pagination">' +
+      '<button type="button" data-action="vb-page" data-page="' + (page - 1) + '" aria-label="Previous page"' + (page <= 1 ? ' disabled' : '') + '>' + svg('arrowLeft', 13) + '</button>' +
+      pageBtns +
+      '<button type="button" data-action="vb-page" data-page="' + (page + 1) + '" aria-label="Next page"' + (page >= pages ? ' disabled' : '') + '>' + svg('arrowRight', 13) + '</button>' +
+    '</div>' +
+  '</div>';
+}
 function viewBatchHTML(){
   var b = state.batches.find(function(x){ return x.id === state.viewBatchId; });
   if (!b) return '';
-  var plan = PLANS[b.planId];
-  var cards = state.cards.filter(function(c){ return c.batchId === b.id; });
-  var rows = cards.map(function(c){
-    var usedUser = c.usedBy ? userById(c.usedBy) : null;
-    return '<tr>' +
-      '<td><span class="code-chip">' + c.code + '</span></td>' +
-      '<td><span class="tag ' + (c.status === 'USED' ? 'tag-neutral' : 'tag-active') + ' tag-sm"><span class="dot"></span>' + (c.status === 'USED' ? 'Used' : 'Unused') + '</span></td>' +
-      '<td>' + (usedUser ? esc(userIdent(usedUser)) : '—') + '</td>' +
-      '<td>' + fmtDate(c.createdAt) + '</td>' +
-    '</tr>';
+  var vb = state.vb;
+  var all = state.cards.filter(function(c){ return c.batchId === b.id; });
+  var filtered = vb.status ? all.filter(function(c){ return cardStatusLabel(c.status) === vb.status; }) : all;
+  var total = filtered.length;
+  var limit = vb.limit || 20;
+  var pages = Math.max(1, Math.ceil(total / limit));
+  if (vb.page > pages) vb.page = pages;
+  if (vb.page < 1) vb.page = 1;
+  var page = vb.page;
+  var slice = filtered.slice((page - 1) * limit, page * limit);
+  var statusOpts = '<option value="">All Status</option>' + VB_STATUSES.map(function(s){
+    return '<option value="' + s + '"' + (vb.status === s ? ' selected' : '') + '>' + s + '</option>';
   }).join('');
+  var rows;
+  if (!slice.length){
+    rows = '<tr><td colspan="5" style="padding:0"><div class="gen-empty">' + emptyNoDataSVG() +
+      '<div class="gen-empty-text">No data</div></div></td></tr>';
+  } else {
+    rows = slice.map(function(c){
+      var label = cardStatusLabel(c.status);
+      var usedUser = c.usedBy ? userById(c.usedBy) : null;
+      var usedByIdent = usedUser ? userIdent(usedUser) : (c.usedBy ? String(c.usedBy) : '');
+      var lockDisabled = (label === 'USED' || label === 'EXPIRED');
+      var action = (c.ownedByReseller === false) ? '' :
+        '<button type="button" class="btn btn-default pill" data-action="lock-card" data-card="' + c.id + '"' + (lockDisabled ? ' disabled' : '') + '>' + (label === 'DISABLED' ? 'Unlock' : 'Lock') + '</button>';
+      return '<tr>' +
+        '<td><span class="code-chip">' + c.code + '</span></td>' +
+        '<td>' + label + '</td>' +
+        '<td>' + esc(usedByIdent) + '</td>' +
+        '<td><span class="vb-date">' + esc(fmtDateTime(c.usedAt)) + '</span></td>' +
+        '<td>' + action + '</td>' +
+      '</tr>';
+    }).join('');
+  }
   return '<div class="overlay">' +
-    '<div class="modal modal-md" role="dialog" aria-modal="true" aria-labelledby="vbTitle" tabindex="-1">' +
+    '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="vbTitle" tabindex="-1" style="width:min(860px,100%)">' +
       '<div class="modal-head">' +
-        '<div><h2 class="modal-title" id="vbTitle">Batch Cards</h2>' +
-          '<p class="modal-sub">' + b.batchNo + ' · ' + plan.name + ' · ' + b.qty + ' card' + (b.qty === 1 ? '' : 's') + '</p></div>' +
+        '<h2 class="modal-title" id="vbTitle">Batch Cards</h2>' +
         '<button type="button" class="icon-btn modal-close" data-action="close-modal" aria-label="Close">' + svg('x', 20) + '</button>' +
       '</div>' +
-      '<div class="modal-body" style="padding-top:14px">' +
+      '<div class="modal-body" style="padding-top:14px;padding-bottom:18px">' +
+        '<div class="vb-toolbar"><div class="select-wrap">' +
+          '<select id="vbStatus" class="select vb-select" aria-label="Filter by status">' + statusOpts + '</select>' +
+          '<span class="select-caret">' + svg('chevronDown', 15) + '</span>' +
+        '</div></div>' +
         '<div class="vb-table-wrap"><table class="users vb-table">' +
-          '<thead><tr><th>Card No</th><th>Status</th><th>Used by</th><th>Generated</th></tr></thead>' +
+          '<thead><tr><th>Card No</th><th>Status</th><th>Used By</th><th>Used Time</th><th>Action</th></tr></thead>' +
           '<tbody>' + rows + '</tbody></table></div>' +
+        '<div id="vbPager">' + vbFooterHTML(total, page, limit, pages) + '</div>' +
       '</div>' +
-      '<div class="modal-footer"><div class="footer-left">' +
-          '<button type="button" class="btn btn-default" data-action="export-batch" data-batch="' + b.id + '">' + svg('download', 15) + ' Export CSV</button></div>' +
-        '<div class="footer-right"><button type="button" class="btn btn-primary" data-action="close-modal">Close</button></div></div>' +
     '</div>' +
   '</div>';
+}
+function toggleCardLock(cardId){
+  var c = state.cards.find(function(x){ return x.id === cardId; });
+  if (!c) return;
+  var label = cardStatusLabel(c.status);
+  if (label === 'USED' || label === 'EXPIRED') return;
+  if (label === 'DISABLED'){
+    c.status = c.prevStatus || 'UNUSED';
+    c.prevStatus = null;
+  } else {
+    c.prevStatus = c.status;
+    c.status = 'DISABLED';
+  }
+  renderModal();
+  renderSider();
 }
 function renderModal(){
   var root = document.getElementById('modalRoot');
@@ -1650,6 +1762,7 @@ function openRecharge(userId){
 }
 function openViewBatch(batchId){
   state.viewBatchId = batchId;
+  state.vb = emptyVb();
   state.modal = { type:'viewBatch' };
   state.openerUserId = null;
   document.body.classList.add('no-scroll');
@@ -2028,6 +2141,16 @@ function handleAction(action, el, e){
     case 'view-batch':
       openViewBatch(el.getAttribute('data-batch'));
       break;
+    case 'vb-page': {
+      var pg = Number(el.getAttribute('data-page'));
+      if (!pg || pg === state.vb.page) return;
+      state.vb.page = pg;
+      renderModal();
+      break;
+    }
+    case 'lock-card':
+      toggleCardLock(el.getAttribute('data-card'));
+      break;
     case 'export-batch':
       exportBatch(el.getAttribute('data-batch'));
       break;
@@ -2131,6 +2254,7 @@ document.addEventListener('input', function(e){
   } else if (t.id === 'genPlan'){
     state.gen.planId = t.value;
     clearGenError();
+    updateGenAvail();
   } else if (t.id === 'genQty'){
     state.gen.qty = t.value;
     clearGenError();
@@ -2145,6 +2269,15 @@ document.addEventListener('change', function(e){
   if (t.id === 'genPlan'){
     state.gen.planId = t.value;
     clearGenError();
+    updateGenAvail();
+  } else if (t.id === 'vbStatus'){
+    state.vb.status = t.value;
+    state.vb.page = 1;
+    renderModal();
+  } else if (t.id === 'vbSize'){
+    state.vb.limit = Number(t.value) || 20;
+    state.vb.page = 1;
+    renderModal();
   } else if (t.id === 'langSelect'){
     if (t.value !== 'en'){
       toast('This prototype includes English strings only. Portuguese reuses the existing i18n keys.', 'info');
