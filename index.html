@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <meta name="robots" content="noindex, nofollow" />
 <title>Direct Recharge · Reseller Panel Prototype</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b026ff'/%3E%3Crect x='13' y='19' width='38' height='26' rx='5' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M13 28h38' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E" />
@@ -234,6 +234,7 @@ table.users{width:100%;border-collapse:collapse;min-width:640px}
 /* ---------- modal ---------- */
 .overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:1000;display:flex;align-items:flex-start;justify-content:center;padding:28px 16px;overflow-y:auto;animation:fadeIn .18s ease}
 .modal{width:min(860px,100%);margin:auto;background:#fff;border-radius:14px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;animation:modalIn .2s cubic-bezier(.2,.8,.3,1);outline:none}
+.overlay.no-anim,.overlay.no-anim .modal{animation:none}
 .modal.modal-md{width:min(640px,100%)}
 .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 22px 0 24px}
 .modal-title{font-size:19px;font-weight:600;color:var(--text);margin:0;line-height:1.35;letter-spacing:-.1px}
@@ -516,6 +517,254 @@ body.notes-on .note-pin{display:inline-flex}
   .ctx-bar{padding:10px 11px;gap:10px}
   .ctx-name{font-size:14px}
   .how-arrow{display:none}
+}
+/* ---------- mobile phone adaptation (≤860px): tables become cards, touch-sized controls ---------- */
+@keyframes rowFlashCard{0%{background:#dff6e6}55%{background:#eaf9ef}100%{background:transparent}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@media (max-width:860px){
+  /* touch ergonomics: inputs stay at 16px so iOS does not zoom, primary controls reach 44px */
+  body{-webkit-tap-highlight-color:transparent}
+  .btn{height:44px;padding:0 16px;font-size:14.5px;touch-action:manipulation}
+  .btn.pill{height:38px}
+  .btn-sm{height:38px;padding:0 14px;font-size:14px}
+  .icon-btn{width:40px;height:40px}
+  .search-input,.input,.select,.lang-select{font-size:16px}
+  .search-input{height:44px;padding-left:36px;padding-right:38px}
+  .search-clear{width:32px;height:32px;right:5px}
+  .input,.select{height:44px}
+  .select{padding-right:34px}
+  .tab{min-height:42px;padding:8px 10px}
+  .lang-select{width:auto;min-width:112px;height:38px;padding:0 8px}
+
+  /* shell */
+  .header{height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0}
+  .header-right{gap:8px}
+  .header .menu-toggle{width:42px;height:42px}
+  .proto-fab{width:42px;height:42px;padding:0;justify-content:center}
+  .proto-text{display:none}
+  .dot-live{display:none}
+  .proto-icon{display:inline-flex}
+  .overlay{padding:62px 14px 24px}
+  .user-trigger{min-width:44px;min-height:44px;padding:6px;justify-content:center}
+  .avatar{width:30px;height:30px}
+  .user-menu{top:calc(50px + env(safe-area-inset-top))}
+  .content{padding:14px 12px calc(28px + env(safe-area-inset-bottom))}
+  .sider{width:280px;max-width:86vw}
+  .brand{padding:calc(20px + env(safe-area-inset-top)) 24px 20px 26px}
+  .sider-nav{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  .proto-panel{top:calc(62px + env(safe-area-inset-top));left:8px;right:8px;width:auto;max-height:calc(100dvh - 78px - env(safe-area-inset-top));padding:14px}
+  .scenario-btn{padding:10px 12px;font-size:14px}
+  .proto-row{padding:12px 0}
+  .switch{width:44px;height:26px}
+  .switch::after{width:22px;height:22px}
+  .switch.on::after{transform:translateX(18px)}
+  .drawer-head{padding:calc(16px + env(safe-area-inset-top)) 12px 12px 18px}
+  .drawer .icon-btn{width:42px;height:42px}
+  .drawer-body{padding:6px 18px calc(24px + env(safe-area-inset-bottom))}
+  .note-title{font-size:14.5px}
+  .note-text{font-size:13.5px}
+
+  /* page titles */
+  .page-head{margin-bottom:12px}
+  .page-head h1,.page-header h1{font-size:24px}
+  .page-sub{font-size:14px}
+  .page-header{margin-bottom:14px;gap:10px}
+  .page-header .btn-primary{height:44px;padding:0 20px;font-size:15px}
+  .banner .btn{height:42px}
+  .empty-table{padding:40px 16px}
+  .empty-title{font-size:15.5px}
+  .empty-text{font-size:13.5px}
+
+  /* My Users — table rows become cards (no horizontal scroll, full-width Recharge) */
+  #usersList .table-wrap{overflow:visible}
+  #usersList table.users{display:block;min-width:0;width:100%}
+  #usersList .users thead{display:none}
+  #usersList .users tbody{display:flex;flex-direction:column;gap:10px;padding:12px}
+  #usersList .users tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"user user" "plan exp" "action action";gap:12px;padding:12px;border:1px solid var(--border);border-radius:12px;background:#fff;box-shadow:var(--shadow-sm)}
+  #usersList .users tbody tr td{padding:0!important;border:0!important;background:transparent!important;display:block;min-width:0;text-align:left;font-size:14.5px}
+  #usersList .users tbody tr:hover td{background:transparent!important}
+  #usersList .users tbody tr td:nth-child(1){grid-area:user}
+  #usersList .users tbody tr td:nth-child(2){grid-area:plan}
+  #usersList .users tbody tr td:nth-child(3){grid-area:exp}
+  #usersList .users tbody tr td:nth-child(4){grid-area:action;text-align:left!important}
+  #usersList .users tbody tr td:nth-child(2)::before,
+  #usersList .users tbody tr td:nth-child(3)::before{content:attr(data-label);display:block;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:#8a93a2;margin-bottom:3px;line-height:1.3}
+  #usersList .users tbody tr td:nth-child(4) .btn{width:100%;height:44px;font-size:15px;border-radius:10px}
+  #usersList .users tbody tr.row-expiring{border-color:#fde3b8;border-left:3px solid #faad14;background:#fffcf5;padding-left:10px}
+  #usersList .users tbody tr.row-expiring td:first-child{box-shadow:none}
+  #usersList .users tbody tr.row-expiring:hover td{background:transparent!important}
+  #usersList .users tbody tr.row-updated td{animation:none}
+  #usersList .users tbody tr.row-updated{animation:rowFlashCard 2.4s ease both}
+  #usersList .user-cell{gap:11px;align-items:flex-start}
+  #usersList .user-avatar{width:38px;height:38px}
+  #usersList .u-name{white-space:normal;overflow-wrap:anywhere;font-size:15px;line-height:1.4}
+  #usersList .u-status{margin-top:4px}
+  #usersList .tag{height:24px;padding:0 9px;font-size:12px}
+  #usersList .plan-name{font-size:15px;line-height:1.4}
+  #usersList .exp-date{display:block;font-size:15px;line-height:1.4}
+  #usersList .exp-rel{font-size:12.5px;margin-top:2px}
+
+  /* Generate Cards — batch rows become cards (keeps every column readable without sideways scroll) */
+  .card.gen-table-card{padding:0;border:0;border-radius:0;background:transparent}
+  table.gen-table.users{display:block;min-width:0;width:100%}
+  .gen-table thead{display:none}
+  .gen-table tbody{display:flex;flex-direction:column;gap:10px}
+  .gen-table tbody tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;padding:13px;border:1px solid var(--border);border-radius:12px;background:#fff;box-shadow:var(--shadow-sm)}
+  .gen-table tbody tr.gen-empty-row{display:block;padding:0;border:1px solid var(--border);border-radius:12px;background:#fff}
+  .gen-table tbody td{padding:0!important;border:0!important;min-width:0;display:block;background:transparent!important;text-align:left!important}
+  .gen-table tbody tr td:nth-child(1){grid-column:1/4;grid-row:1;min-width:0}
+  .gen-table .batch-no{display:block;font-size:15px;font-weight:600;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+  .gen-table tbody tr td:nth-child(6){grid-column:4/5;grid-row:1;justify-self:end;align-self:start}
+  .gen-table tbody tr td:nth-child(2){grid-column:1/2;grid-row:2}
+  .gen-table tbody tr td:nth-child(3){grid-column:2/3;grid-row:2}
+  .gen-table tbody tr td:nth-child(4){grid-column:3/4;grid-row:2}
+  .gen-table tbody tr td:nth-child(5){grid-column:4/5;grid-row:2}
+  .gen-table tbody tr td:nth-child(2)::before,
+  .gen-table tbody tr td:nth-child(3)::before,
+  .gen-table tbody tr td:nth-child(4)::before,
+  .gen-table tbody tr td:nth-child(5)::before{content:attr(data-label);display:block;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:#8a93a2;margin-bottom:2px;line-height:1.3}
+  .gen-table tbody tr td:nth-child(2),
+  .gen-table tbody tr td:nth-child(3),
+  .gen-table tbody tr td:nth-child(4),
+  .gen-table tbody tr td:nth-child(5){font-size:15px;font-weight:600;color:#1f2329;line-height:1.4}
+  .gen-table tbody tr td:nth-child(7){grid-column:1/-1;grid-row:3}
+  .gen-table .row-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;justify-content:stretch}
+  .gen-table .btn.pill{width:100%;height:42px;padding:0 8px;font-size:13.5px;border-radius:9px}
+  .gen-table .gen-status{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.3px;border:1px solid transparent;line-height:1}
+  .gen-table .gen-status.is-on{background:var(--green-bg);border-color:var(--green-border);color:var(--green)}
+  .gen-table .gen-status.is-off{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+  .gen-empty{padding:30px 16px 32px}
+
+  /* Batch Cards modal — card rows */
+  .vb-toolbar{margin-bottom:10px;gap:8px}
+  .vb-toolbar .select-wrap{flex:1;min-width:0}
+  .select.vb-select{width:100%;height:44px;font-size:16px}
+  .select.vb-select + .select-caret{right:13px}
+  .vb-table-wrap{overflow:visible;border:0;border-radius:0}
+  table.vb-table{display:block;min-width:0;width:100%!important}
+  .vb-table thead{display:none}
+  .vb-table tbody{display:flex;flex-direction:column;gap:10px}
+  .vb-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:#fff;box-shadow:var(--shadow-sm)}
+  .vb-table tbody tr.vb-empty-row{display:block;padding:0}
+  .vb-table tbody td{padding:0!important;border:0!important;display:block;min-width:0;background:transparent!important;text-align:left!important}
+  .vb-table tbody td:first-child{grid-column:1;grid-row:1;display:flex;align-items:center;min-width:0}
+  .vb-table tbody tr.vb-empty-row td{display:block!important}
+  .vb-table tbody td:first-child .code-chip{display:inline-block;max-width:100%;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+  .vb-table tbody td:nth-child(2){grid-column:2;grid-row:1;justify-self:end;align-self:start}
+  .vb-table tbody td:nth-child(3),.vb-table tbody td:nth-child(4){grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .vb-table tbody td:nth-child(3)::before,.vb-table tbody td:nth-child(4)::before{content:attr(data-label);flex:none;font-size:12.5px;font-weight:500;color:var(--muted);line-height:1.5}
+  .vb-table tbody td:nth-child(5){grid-column:1/-1}
+  .vb-table tbody td:nth-child(5):empty{display:none}
+  .vb-table tbody td:nth-child(5) .btn.pill{width:100%;height:42px;padding:0 12px;font-size:14px;border-radius:9px}
+  .vb-val{min-width:0;text-align:right;overflow-wrap:anywhere;color:#1f2937;font-size:13.5px;line-height:1.5}
+  .vb-val:empty::after{content:"—";color:#9aa3af}
+  .vb-st{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.3px;border:1px solid transparent;line-height:1;white-space:nowrap}
+  .vb-st-init{background:#e6f4ff;border-color:#91caff;color:#0958d9}
+  .vb-st-activated{background:var(--green-bg);border-color:var(--green-border);color:var(--green)}
+  .vb-st-used{background:#f3f5f8;border-color:#e5e8ee;color:#5b6574}
+  .vb-st-disabled{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+  .vb-st-expired{background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber)}
+  .vb-footer{padding:12px 0 2px;gap:10px;font-size:13px}
+  .select.vb-size-select{height:38px;font-size:16px;padding:0 28px 0 10px}
+  .vb-footer .pager{gap:6px;margin-left:auto}
+  .vb-footer .pager button{width:38px;height:38px;border-radius:8px;font-size:14px}
+
+  /* direct recharge contents */
+  .ctx-bar{padding:10px 11px;gap:10px;margin-bottom:14px;border-radius:11px}
+  .ctx-name{font-size:14.5px;gap:6px}
+  .ctx-meta{font-size:12.5px;gap:5px}
+  .pick-grid{grid-template-columns:1fr}
+  .confirm-two{grid-template-columns:1fr}
+  .confirm-two .confirm-sec + .confirm-sec{border-left:0;border-top:1px solid #eef1f5}
+  .pick-head{margin-bottom:8px;gap:6px}
+  .pick-title{font-size:15px}
+  .pick-count{font-size:12px}
+  .card-option{padding:13px 12px;gap:10px}
+  .plan-option{align-items:center}
+  .opt-plan{font-size:15px}
+  .plan-option .opt-sub{font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}
+  .opt-code{white-space:normal;overflow-wrap:anywhere}
+  .plan-picked{width:24px;height:24px}
+  .options-empty{padding:22px 14px}
+  .summary{padding:13px 13px 11px}
+  .sum-result-date{font-size:18px}
+  .confirm-title{font-size:15.5px}
+  .confirm-sub{font-size:13.5px}
+  .result-line{font-size:13.5px}
+  .success-wrap{padding-top:2px}
+  .success-icon{width:60px;height:60px}
+  .success-title{font-size:18px}
+  .success-sub{font-size:13.5px}
+  .receipt-row{font-size:13.5px;gap:12px}
+  .receipt-row .v .new-exp{font-size:15px}
+  .empty-art-lg{display:flex;margin-left:auto;margin-right:auto}
+  .empty-state h3{font-size:17px;display:flex;justify-content:center}
+  .empty-state p{font-size:14px;line-height:1.6}
+  .how-list{margin-top:12px;gap:5px}
+}
+/* tablets (641-860px): card lists use two columns so rows do not stretch edge to edge */
+@media (min-width:641px) and (max-width:860px){
+  #usersList .users tbody,.gen-table tbody,.vb-table tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .gen-table tbody tr.gen-empty-row,.vb-table tbody tr.vb-empty-row{grid-column:1/-1}
+}
+/* phones (and short landscape windows): modals slide up as a bottom sheet with a pinned footer, keeping the primary action in reach */
+@media (max-width:640px), (max-width:860px) and (max-height:500px){
+  .overlay{align-items:flex-end;justify-content:center;padding:calc(env(safe-area-inset-top) + 58px) 0 0;height:100vh;height:100dvh;overflow:hidden}
+  .modal,.modal.modal-sm,.modal.modal-md,.overlay .modal{width:100%!important;max-width:100%;max-height:100%;min-height:0;margin:0;border-radius:18px 18px 0 0;box-shadow:0 -12px 36px rgba(15,23,42,.22);animation:sheetUp .26s cubic-bezier(.2,.8,.3,1);overflow:hidden}
+  .modal::before{content:"";display:block;flex:none;width:38px;height:4px;border-radius:999px;background:#d9dfe8;margin:8px auto 0}
+  .modal-head{padding:8px 12px 0 18px;flex:none;align-items:flex-start}
+  .modal-title{font-size:18px}
+  .modal-sub{font-size:13px;margin-top:2px}
+  .modal-close{width:42px;height:42px;margin:-4px -2px 0 0}
+  .stepper{padding:12px 18px 0;flex:none;gap:6px}
+  .step{font-size:12.5px;gap:6px}
+  .step-dot{width:21px;height:21px;font-size:11px}
+  .step-line{min-width:10px;max-width:40px}
+  .modal-body{padding:14px 18px 10px;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .modal-footer{flex:none;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--border-2);background:#fff;flex-wrap:nowrap;gap:8px;align-items:center}
+  .modal-footer .footer-left{flex:none}
+  .modal-footer .footer-right{flex:1 1 auto;min-width:0;display:flex;justify-content:flex-end;gap:8px}
+  .modal .btn{height:46px;font-size:15px;border-radius:10px;padding:0 14px}
+  .modal .btn-primary.fixed{min-width:0}
+  .modal-footer .footer-right .btn{flex:1 1 auto;min-width:0;max-width:100%}
+  .modal .input,.modal .select{height:46px}
+  .gen-modal-body{padding-top:12px}
+  .toasts{top:calc(env(safe-area-inset-top) + 8px);width:calc(100vw - 20px)}
+  .toast{font-size:13.5px;padding:10px 13px;border-radius:11px;line-height:1.5}
+}
+@media (max-width:360px){
+  .modal .btn{font-size:14px;padding:0 10px}
+  .gen-table tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gen-table tbody tr td:nth-child(1){grid-column:1/2;grid-row:1}
+  .gen-table tbody tr td:nth-child(6){grid-column:2/3;grid-row:1}
+  .gen-table tbody tr td:nth-child(2){grid-column:1/2;grid-row:2}
+  .gen-table tbody tr td:nth-child(3){grid-column:2/3;grid-row:2}
+  .gen-table tbody tr td:nth-child(4){grid-column:1/2;grid-row:3}
+  .gen-table tbody tr td:nth-child(5){grid-column:2/3;grid-row:3}
+  .gen-table tbody tr td:nth-child(7){grid-column:1/-1;grid-row:4}
+}
+/* touch devices: neutralise sticky hover styles and give press feedback */
+@media (hover:none) and (pointer:coarse){
+  .btn:hover{border-color:#d9d9d9;color:var(--text-2)}
+  .btn-primary:hover{background:var(--primary);border-color:var(--primary);color:#fff}
+  .btn-primary:active{background:var(--primary-a);border-color:var(--primary-a)}
+  .btn-link:hover{background:transparent;border-color:transparent;color:var(--primary)}
+  .btn:not(:disabled):active{opacity:.86}
+  .icon-btn:hover{background:transparent;color:var(--muted)}
+  .user-trigger:hover{background:transparent}
+  .menu-item:hover{color:#9aa4b2}
+  .menu-item.active:hover{color:#fff}
+  .tab:hover{color:#5b6574}
+  .tab.active:hover{color:var(--text)}
+  .card-option:hover{border-color:#e5e9f0;background:#fff}
+  .card-option.selected:hover{border-color:var(--primary);background:#f5f9ff}
+  .card-option:active{transform:scale(.995)}
+  .scenario-btn:hover{border-color:#e1e6ee;background:#fff}
+  .scenario-btn.active:hover{border-color:var(--primary);background:#f4f9ff}
+  .search-clear:hover{background:transparent;color:#8a93a2}
+  .users tbody tr:hover td{background:transparent}
+  .users tbody tr.row-expiring:hover td{background:#fffcf5}
+  .gen-table tbody tr:hover td{background:transparent}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
@@ -924,8 +1173,8 @@ function userRowHTML(u){
     '<td><div class="user-cell">' + userAvatarHTML(u) +
       '<div style="min-width:0"><div class="u-name">' + esc(userIdent(u)) + '</div>' +
       '<div class="u-status"><span class="tag tag-' + st + ' tag-sm"><span class="dot"></span>' + STATUS_LABEL[st] + '</span></div></div></div></td>' +
-    '<td><span class="plan-name">' + plan.name + '</span></td>' +
-    '<td><span class="exp-date">' + fmtDate(u.expiresAt) + '</span><span class="exp-rel rel-' + st + '">' + rel + '</span></td>' +
+    '<td data-label="Plan"><span class="plan-name">' + plan.name + '</span></td>' +
+    '<td data-label="Expires at"><span class="exp-date">' + fmtDate(u.expiresAt) + '</span><span class="exp-rel rel-' + st + '">' + rel + '</span></td>' +
     '<td><button type="button" class="' + btnCls + '" data-action="open-recharge" data-user="' + u.id + '">Recharge</button></td>' +
   '</tr>';
 }
@@ -1025,9 +1274,9 @@ function genTableHTML(){
     var locked = String(b.status).toUpperCase() === 'DISABLED';
     return '<tr>' +
       '<td><span class="batch-no">' + b.batchNo + '</span></td>' +
-      '<td>' + plan.name + '</td>' +
-      '<td>' + b.qty + '</td><td>' + used + '</td><td>' + unused + '</td>' +
-      '<td><span class="gen-status">' + esc(String(b.status).toUpperCase()) + '</span></td>' +
+      '<td data-label="Plan">' + plan.name + '</td>' +
+      '<td data-label="Quantity">' + b.qty + '</td><td data-label="Used">' + used + '</td><td data-label="Unused">' + unused + '</td>' +
+      '<td><span class="gen-status ' + (locked ? 'is-off' : 'is-on') + '">' + esc(String(b.status).toUpperCase()) + '</span></td>' +
       '<td><div class="row-actions">' +
         '<button type="button" class="btn btn-default pill" data-action="view-batch" data-batch="' + b.id + '">View Cards</button>' +
         '<button type="button" class="btn btn-default pill" data-action="export-batch" data-batch="' + b.id + '">Export</button>' +
@@ -1540,7 +1789,7 @@ function viewBatchHTML(){
   }).join('');
   var rows;
   if (!slice.length){
-    rows = '<tr><td colspan="5" style="padding:0"><div class="gen-empty">' + emptyNoDataSVG() +
+    rows = '<tr class="vb-empty-row"><td colspan="5" style="padding:0"><div class="gen-empty">' + emptyNoDataSVG() +
       '<div class="gen-empty-text">No data</div></div></td></tr>';
   } else {
     rows = slice.map(function(c){
@@ -1552,9 +1801,9 @@ function viewBatchHTML(){
         '<button type="button" class="btn btn-default pill" data-action="lock-card" data-card="' + c.id + '"' + (lockDisabled ? ' disabled' : '') + '>' + (label === 'DISABLED' ? 'Unlock' : 'Lock') + '</button>';
       return '<tr>' +
         '<td><span class="code-chip">' + c.code + '</span></td>' +
-        '<td>' + label + '</td>' +
-        '<td>' + esc(usedByIdent) + '</td>' +
-        '<td><span class="vb-date">' + esc(fmtDateTime(c.usedAt)) + '</span></td>' +
+        '<td><span class="vb-st vb-st-' + label.toLowerCase() + '">' + label + '</span></td>' +
+        '<td data-label="Used By"><span class="vb-val">' + esc(usedByIdent) + '</span></td>' +
+        '<td data-label="Used Time"><span class="vb-val vb-date">' + esc(fmtDateTime(c.usedAt)) + '</span></td>' +
         '<td>' + action + '</td>' +
       '</tr>';
     }).join('');
@@ -1590,16 +1839,36 @@ function toggleCardLock(cardId){
     c.prevStatus = c.status;
     c.status = 'DISABLED';
   }
-  renderModal();
+  renderModal(true);
   renderSider();
 }
-function renderModal(){
+function renderModal(preserveScroll){
   var root = document.getElementById('modalRoot');
   if (!state.modal){ root.innerHTML = ''; return; }
-  if (state.modal.type === 'recharge'){ root.innerHTML = rechargeModalHTML(); return; }
-  if (state.modal.type === 'generate'){ root.innerHTML = generateModalHTML(); return; }
-  if (state.modal.type === 'viewBatch'){ root.innerHTML = viewBatchHTML(); return; }
-  root.innerHTML = '';
+  /* Keep the scroll position when a re-render only changes a selection
+     (choosing a plan, locking one card). Step changes and page changes start at the top. */
+  var prevBody = root.querySelector('.modal-body');
+  var prevOverlay = root.querySelector('.overlay');
+  var wasOpen = !!prevOverlay;
+  var prevBodyTop = preserveScroll && prevBody ? prevBody.scrollTop : 0;
+  var prevOverlayTop = preserveScroll && prevOverlay ? prevOverlay.scrollTop : 0;
+  var html = '';
+  if (state.modal.type === 'recharge') html = rechargeModalHTML();
+  else if (state.modal.type === 'generate') html = generateModalHTML();
+  else if (state.modal.type === 'viewBatch') html = viewBatchHTML();
+  root.innerHTML = html;
+  if (wasOpen){
+    /* Re-renders (step change, plan pick, lock, paging) keep the dialog in place
+       instead of replaying its entrance animation. */
+    var els = root.querySelectorAll('.overlay, .modal');
+    for (var i=0;i<els.length;i++) els[i].classList.add('no-anim');
+  }
+  if (preserveScroll){
+    var body = root.querySelector('.modal-body');
+    var overlay = root.querySelector('.overlay');
+    if (body) body.scrollTop = prevBodyTop;
+    if (overlay) overlay.scrollTop = prevOverlayTop;
+  }
 }
 function openRecharge(userId){
   var u = userById(userId);
@@ -1641,7 +1910,7 @@ function selectPlan(planId){
   if (!ch || !ch.card || r.cardId === ch.card.id) return;
   r.cardId = ch.card.id;
   r.error = '';
-  renderModal();
+  renderModal(true);
   requestAnimationFrame(function(){
     var el = document.querySelector('.plan-option.selected input');
     if (el){ try { el.focus({ preventScroll:true }); } catch (e) {} }
