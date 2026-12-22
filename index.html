@@ -93,25 +93,6 @@ svg{display:block}
 .page-head{margin-bottom:18px}
 .page-head h1{margin:0;font-size:32px;font-weight:600;color:#111827;line-height:1.3;letter-spacing:-.2px}
 .page-sub{margin-top:6px;color:var(--muted);font-size:14.5px;line-height:1.55;max-width:780px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
-.stat-card{appearance:none;text-align:left;font-family:inherit;background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 18px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;cursor:pointer;transition:border-color .16s,box-shadow .16s,transform .16s;position:relative;color:inherit;width:100%}
-.stat-card:hover{border-color:#c6d2e3;box-shadow:var(--shadow-sm);transform:translateY(-1px)}
-.stat-card:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.stat-card.is-active{border-color:var(--primary);box-shadow:0 0 0 3px rgba(22,119,255,.12)}
-.stat-main{min-width:0}
-.stat-label{color:var(--muted);font-size:14px;line-height:1.4;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.stat-value{font-size:28px;font-weight:600;line-height:1.25;margin-top:4px;color:var(--text);font-variant-numeric:tabular-nums}
-.stat-sub{font-size:13px;color:var(--muted-2);margin-top:2px;line-height:1.45}
-.stat-icon{width:38px;height:38px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
-.tone-blue{background:#e6f4ff;color:#1677ff}
-.tone-amber{background:#fff7e6;color:#d46b08}
-.tone-red{background:#fff1f0;color:#cf1322}
-.tone-green{background:#f6ffed;color:#389e0d}
-.val-amber{color:#d46b08!important}
-.val-red{color:#cf1322!important}
-.val-green{color:#2f8a0e!important}
-.stat-link{color:var(--primary);font-weight:500}
-
 /* ---------- banners ---------- */
 .banner{display:flex;align-items:center;gap:11px;border-radius:12px;padding:11px 14px;margin-bottom:16px;font-size:14px;line-height:1.55;border:1px solid}
 .banner-warn{background:#fffbeb;border-color:#fde68a;color:#78350f}
@@ -148,7 +129,7 @@ svg{display:block}
 .search-clear{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:#8a93a2;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .search-clear:hover{background:#eef1f5;color:#374151}
 .table-wrap{overflow-x:auto}
-table.users{width:100%;border-collapse:collapse;min-width:900px}
+table.users{width:100%;border-collapse:collapse;min-width:640px}
 .users th{background:#fafbfc;text-align:left;font-size:13px;font-weight:600;color:#5b6574;padding:11px 16px;border-bottom:1px solid var(--border-2);white-space:nowrap;letter-spacing:.1px}
 .users td{padding:13px 16px;border-bottom:1px solid var(--border-2);vertical-align:middle;font-size:14.5px;color:#1f2937}
 .users th:first-child,.users td:first-child{padding-left:20px}
@@ -173,8 +154,9 @@ table.users{width:100%;border-collapse:collapse;min-width:900px}
 .ua-7{background:#fef3c7;color:#b45309}
 .u-name{font-weight:600;color:var(--text);font-size:14.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .u-email{font-size:12.5px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-status{margin-top:3px;line-height:1.2}
 .uid{font-family:var(--mono);font-size:13px;color:#5b6574;background:#f5f7fa;border:1px solid #edf0f4;border-radius:6px;padding:2px 7px;white-space:nowrap}
-.plan-name{font-weight:500;color:#1f2937}
+.plan-name{font-weight:500;color:#1f2937;white-space:nowrap}
 .cell-sub{display:block;font-size:12.5px;color:var(--muted-2);margin-top:2px;font-weight:400}
 .exp-date{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
 .exp-rel{display:block;font-size:12.5px;margin-top:2px;font-weight:500}
@@ -507,9 +489,6 @@ body.notes-on .note-pin{display:inline-flex}
 @keyframes noteFlash{0%{background:#f1ebff}100%{background:transparent}}
 
 /* ---------- responsive ---------- */
-@media (max-width:1100px){
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
 @media (max-width:1024px){
   .sider{transform:translateX(-100%);box-shadow:none}
   .sider.open{transform:none;box-shadow:12px 0 36px rgba(15,23,42,.28)}
@@ -559,12 +538,6 @@ body.notes-on .note-pin{display:inline-flex}
   .content{padding:16px 12px 30px}
   .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
   .tab{justify-content:center;min-width:0;padding:7px 6px}
-  .stats{gap:10px}
-  .stat-card{padding:12px;border-radius:11px;gap:6px}
-  .stat-value{font-size:24px}
-  .stat-icon{width:30px;height:30px;border-radius:8px}
-  .stat-icon svg{width:16px;height:16px}
-  .stat-label{font-size:12.5px}
   .stat-sub{font-size:11.5px}
   .users th:first-child,.users td:first-child{padding-left:14px}
   .users th:last-child,.users td:last-child{padding-right:14px}
@@ -743,17 +716,17 @@ var SEED_USERS = [
 
 var NOTES = [
   { t:'A visible entry with a live count', d:'“My Users” sits right under Dashboard in the reseller sidebar. The amber badge shows how many users expire within 7 days, so renewal work is visible from any page without hunting for it.' },
-  { t:'Stat cards double as filters and stock awareness', d:'The top row answers the two questions a reseller has: who needs attention, and do I have a card to recharge them with? “Available cards” exposes zero inventory before the reseller opens a modal, and leads straight to Generate Cards.' },
+  { t:'Only the essentials, in four columns', d:'My Users shows the contact (email or Brazilian mobile) with the status tag directly below it, the current plan, the expiry date and one Recharge action. No User ID column, no type label, no duplicate stat cards and no footer pager — counts live on the filter tabs, and empty inventory is called out by a single banner.' },
   { t:'Expiring soon = within 7 days', d:'Users are split into Expiring soon (≤ 7 days), Expired, and Active. The page opens on “All users”, sorted by urgency — expiring first, then expired, then active — so the next action is always at the top.' },
   { t:'Row-level Recharge keeps the user in context', d:'The reseller never copies a user ID into another screen. Each row carries one clear primary action, and expiring rows are tinted with an amber edge so they scan faster than the rest of the list.' },
   { t:'Warn about zero inventory before the click', d:'When there are no unused cards and users need attention, an inline banner says so and links to Generate Cards. The modal still guards the same rule, but the reseller is not walked into a dead end.' },
-  { t:'Confirm who is being recharged', d:'Every step of the modal repeats the target user: avatar, email or phone, ID, current plan, expiry date and a live status tag. Direct recharge is irreversible, so identity is never left to memory.' },
+  { t:'Confirm who is being recharged', d:'Every step of the modal repeats the target user: avatar, email or phone, current plan, expiry date and a live status tag. Direct recharge is irreversible, so identity is never left to memory.' },
   { t:'Batch first, then the card', d:'Inventory is organised in batches, and each batch holds several cards. The picker lists batches with their unused stock: only batches that still have stock can be opened; exhausted batches stay visible but disabled. After opening a batch, the reseller picks one unused card inside it. Same-plan batches come first, plan changes are labelled “Plan change”, and codes stay masked because the card is applied, not delivered.' },
   { t:'Preview the outcome before committing', d:'Selecting a card updates “After recharge” instantly: new plan, new expiry and days added. Expired users start from today; active users extend from their current expiry. “Same plan” versus “Plan change” is explicit.' },
   { t:'Empty state routes to Generate Cards', d:'When no unused card exists, the modal explains the block in plain words and offers one primary action: Go to Generate Cards. The pending user is remembered, so a banner on Generate Cards lets the reseller continue the recharge as soon as a card exists.' },
   { t:'Confirm with consequences spelled out', d:'The review step restates the before → after expiry and warns that the card is consumed immediately, bound to this user, and cannot be reused. Confirm is the only primary action and locks while processing.' },
   { t:'A receipt that ties card, user and dates together', d:'Success shows the audit trail — old expiry → new expiry, days added, masked card, “Marked as Used”. The used card leaves the picker, the Available cards count drops, the user’s status recalculates, and the sidebar badge updates.' },
-  { t:'Identify users by email or Brazilian mobile — no names', d:'Each user is shown by the contact the reseller already has: an email address or a Brazilian mobile number in +55 (DDD) 9XXXX-XXXX format. No personal names are stored or displayed; the avatar shows an @ or a phone glyph. Search matches email, phone (formatted or digits only) and user ID.' }
+  { t:'Identify users by email or Brazilian mobile — no names', d:'Each user is shown by the contact the reseller already has: an email address or a Brazilian mobile number in +55 (DDD) 9XXXX-XXXX format. No personal names are stored or displayed; the avatar shows an @ or a phone glyph. Search matches email and phone (formatted or digits only).' }
 ];
 
 /* =========================================================
@@ -822,7 +795,7 @@ function visibleUsers(){
     if (!q) return true;
     if (userIdent(u).toLowerCase().indexOf(q) !== -1) return true;
     if (u.phone && digits && u.phone.indexOf(digits) !== -1) return true;
-    return u.id.indexOf(q) !== -1;
+    return false;
   });
   return sortUsers(list);
 }
@@ -975,25 +948,6 @@ function navigate(page){
 /* =========================================================
    My Users page
    ========================================================= */
-function statCards(c, avail){
-  var need = c.expiring + c.expired;
-  function card(o){
-    return '<button type="button" class="stat-card ' + (o.active ? 'is-active' : '') + '" data-action="' + o.action + '">' +
-      '<span class="stat-main">' +
-        '<span class="stat-label">' + o.label + (o.pin || '') + '</span>' +
-        '<span class="stat-value ' + (o.valCls || '') + '" style="display:block">' + o.value + '</span>' +
-        '<span class="stat-sub" style="display:block">' + o.sub + '</span>' +
-      '</span>' +
-      '<span class="stat-icon ' + o.tone + '">' + svg(o.icon, 19) + '</span>' +
-    '</button>';
-  }
-  return '<div class="stats" aria-label="Overview">' +
-    card({ action:'stat-all', label:'Total users', value:c.all, sub:(need > 0 ? need + ' need' + (need === 1 ? 's' : '') + ' attention' : 'All users active'), icon:'users', tone:'tone-blue', active:state.tab === 'all' }) +
-    card({ action:'stat-expiring', label:'Expiring soon', value:c.expiring, sub:'Within 7 days', icon:'clock', tone:(c.expiring > 0 ? 'tone-amber' : 'tone-blue'), valCls:(c.expiring > 0 ? 'val-amber' : ''), active:state.tab === 'expiring' }) +
-    card({ action:'stat-expired', label:'Expired', value:c.expired, sub:'Service has ended', icon:'alert', tone:(c.expired > 0 ? 'tone-red' : 'tone-blue'), valCls:(c.expired > 0 ? 'val-red' : ''), active:state.tab === 'expired' }) +
-    card({ action:'stat-available', label:'Available cards', value:avail, sub:(avail === 0 ? 'None yet · <span class="stat-link">Generate cards</span>' : 'Unused cards ready to apply'), icon:'card', tone:(avail === 0 ? 'tone-amber' : 'tone-green'), valCls:(avail === 0 ? 'val-amber' : 'val-green'), pin:pinSpan(2) }) +
-  '</div>';
-}
 function tabBtn(key, label, n, cls){
   return '<button type="button" class="tab ' + (state.tab === key ? 'active' : '') + '" role="tab" aria-selected="' + (state.tab === key) + '" aria-controls="usersList" data-action="set-tab" data-tab="' + key + '">' +
     label + '<span class="tab-count ' + (cls || '') + '">' + n + '</span></button>';
@@ -1008,11 +962,10 @@ function userRowHTML(u){
   var btnCls = st === 'active' ? 'btn btn-default pill' : 'btn btn-primary pill';
   return '<tr class="' + cls.join(' ') + '" data-user="' + u.id + '">' +
     '<td><div class="user-cell">' + userAvatarHTML(u) +
-      '<div style="min-width:0"><div class="u-name">' + esc(userIdent(u)) + '</div><div class="u-email">' + userTypeLabel(u) + '</div></div></div></td>' +
-    '<td><span class="uid">' + u.id + '</span></td>' +
-    '<td><span class="plan-name">' + plan.name + '</span><span class="cell-sub">' + plan.days + ' days</span></td>' +
+      '<div style="min-width:0"><div class="u-name">' + esc(userIdent(u)) + '</div>' +
+      '<div class="u-status"><span class="tag tag-' + st + ' tag-sm"><span class="dot"></span>' + STATUS_LABEL[st] + '</span></div></div></div></td>' +
+    '<td><span class="plan-name">' + plan.name + '</span></td>' +
     '<td><span class="exp-date">' + fmtDate(u.expiresAt) + '</span><span class="exp-rel rel-' + st + '">' + rel + '</span></td>' +
-    '<td><span class="tag tag-' + st + '"><span class="dot"></span>' + STATUS_LABEL[st] + '</span></td>' +
     '<td><button type="button" class="' + btnCls + '" data-action="open-recharge" data-user="' + u.id + '">Recharge</button></td>' +
   '</tr>';
 }
@@ -1042,15 +995,8 @@ function usersListHTML(){
     '</div>';
   }
   return '<div class="table-wrap"><table class="users">' +
-    '<thead><tr><th>User (email / phone) ' + pin(12) + '</th><th>User ID</th><th>Plan</th><th>Expires at</th><th>Status</th><th>Action ' + pin(4) + '</th></tr></thead>' +
-    '<tbody>' + list.map(userRowHTML).join('') + '</tbody></table></div>' +
-    '<div class="table-footer"><span>Showing ' + list.length + ' of ' + state.users.length + ' user' + (state.users.length === 1 ? '' : 's') + '</span>' +
-      '<div class="pager" aria-label="Pagination">' +
-        '<button type="button" aria-label="Previous page" disabled>' + svg('arrowLeft', 14) + '</button>' +
-        '<button type="button" class="cur" aria-current="page" aria-label="Page 1">1</button>' +
-        '<button type="button" aria-label="Next page" disabled>' + svg('arrowRight', 14) + '</button>' +
-      '</div>' +
-    '</div>';
+    '<thead><tr><th>User (email / phone) ' + pin(12) + '</th><th>Plan</th><th>Expires at</th><th>Action ' + pin(4) + '</th></tr></thead>' +
+    '<tbody>' + list.map(userRowHTML).join('') + '</tbody></table></div>';
 }
 function usersHTML(){
   var c = counts();
@@ -1065,8 +1011,7 @@ function usersHTML(){
     '</div>';
   }
   return '<div class="page">' +
-    '<div class="page-head"><h1>My Users</h1></div>' +
-    statCards(c, avail) +
+    '<div class="page-head"><h1>My Users ' + pin(2) + '</h1></div>' +
     banner +
     '<div class="card table-card">' +
       '<div class="table-toolbar">' +
@@ -1079,7 +1024,7 @@ function usersHTML(){
           '</div>' + pin(3) +
         '</div>' +
         '<div class="search-box">' + svg('search', 16) +
-          '<input id="userSearch" class="search-input" type="text" placeholder="Search email, phone or user ID" value="' + esc(state.search) + '" autocomplete="off" aria-label="Search users" />' +
+          '<input id="userSearch" class="search-input" type="text" placeholder="Search email or phone" value="' + esc(state.search) + '" autocomplete="off" aria-label="Search users" />' +
           '<button type="button" class="search-clear" id="searchClear" data-action="clear-search" aria-label="Clear search" style="' + (state.search ? '' : 'display:none') + '">' + svg('x', 14) + '</button>' +
         '</div>' +
       '</div>' +
@@ -1312,8 +1257,7 @@ function contextBarHTML(u){
     userAvatarHTML(u) +
     '<div class="ctx-main">' +
       '<div class="ctx-name">' + esc(userIdent(u)) + '<span class="ctx-type">' + userTypeLabel(u) + '</span></div>' +
-      '<div class="ctx-meta"><span>ID <b>' + u.id + '</b></span><span class="sep">·</span>' +
-        '<span>Plan <b>' + plan.name + '</b></span><span class="sep">·</span>' +
+      '<div class="ctx-meta"><span>Plan <b>' + plan.name + '</b></span><span class="sep">·</span>' +
         '<span>Expires <b>' + fmtDate(u.expiresAt) + '</b></span>' + ctxTagHTML(u) + pin(6) +
       '</div>' +
     '</div>' +
@@ -1544,7 +1488,7 @@ function rechargeStep2HTML(u){
     '<div class="confirm-box">' +
       '<div class="confirm-sec"><div class="sec-label">User</div>' +
         '<div class="user-cell">' + userAvatarHTML(u) +
-          '<div style="min-width:0"><div class="u-name">' + esc(userIdent(u)) + '</div><div class="u-email">' + userTypeLabel(u) + ' · ID ' + u.id + '</div></div></div>' +
+          '<div style="min-width:0"><div class="u-name">' + esc(userIdent(u)) + '</div><div class="u-email">' + userTypeLabel(u) + '</div></div></div>' +
       '</div>' +
       '<div class="confirm-two">' +
         '<div class="confirm-sec"><div class="sec-label">Recharge card</div>' +
@@ -1579,7 +1523,7 @@ function rechargeStep3HTML(u){
     '<h3 class="success-title">Recharge successful</h3>' +
     '<p class="success-sub">Service for <b>' + esc(userIdent(u)) + '</b> has been extended. The card was applied directly — no code was sent to the user.</p>' +
     '<div class="receipt">' +
-      '<div class="receipt-row"><span class="k">User</span><span class="v">' + esc(userIdent(u)) + '<span class="sub">' + userTypeLabel(u) + ' · ID ' + u.id + '</span></span></div>' +
+      '<div class="receipt-row"><span class="k">User</span><span class="v">' + esc(userIdent(u)) + '<span class="sub">' + userTypeLabel(u) + '</span></span></div>' +
       '<div class="receipt-row"><span class="k">Plan</span><span class="v">' + plan.name +
         (r.oldPlanId !== plan.id ? '<span class="sub">Changed from ' + PLANS[r.oldPlanId].name + '</span>' : '') + '</span></div>' +
       '<div class="receipt-row"><span class="k">Expiry</span><span class="v"><s>' + fmtDate(r.oldExpiry) + '</s><span class="arrow"> → </span><span class="new-exp">' + fmtDate(r.newExpiry) + '</span>' +
@@ -1752,9 +1696,17 @@ function openRecharge(userId){
   var u = userById(userId);
   if (!u) return;
   state.openerUserId = u.id;
-  state.recharge = { step:1, userId:u.id, cardId:null, openBatchId:null, loading:false, result:null, error:'' };
   state.cFilter = 'all';
   state.cSearch = '';
+  /* Default selection: first in-stock batch of the user's current plan,
+     then the first unused card inside it. No same-plan stock → leave empty. */
+  var data = pickerData(u);
+  var defRow = null;
+  for (var i=0;i<data.rows.length;i++){
+    if (data.rows[i].unused > 0 && data.rows[i].same){ defRow = data.rows[i]; break; }
+  }
+  var defCard = defRow ? defRow.unusedCards[0] : null;
+  state.recharge = { step:1, userId:u.id, cardId:defCard ? defCard.id : null, openBatchId:defRow ? defRow.batch.id : null, loading:false, result:null, error:'' };
   state.modal = { type:'recharge' };
   document.body.classList.add('no-scroll');
   renderModal();
@@ -2085,24 +2037,6 @@ function handleAction(action, el, e){
       toast(lb.batchNo + (lb.status === 'DISABLED' ? ' locked · its cards can no longer be used.' : ' unlocked · its unused cards are available again.'), 'info');
       break;
     }
-    case 'stat-all':
-      state.tab = 'all';
-      renderPage();
-      focusSelector('[data-action="stat-all"]');
-      break;
-    case 'stat-expiring':
-      state.tab = 'expiring';
-      renderPage();
-      focusSelector('[data-action="stat-expiring"]');
-      break;
-    case 'stat-expired':
-      state.tab = 'expired';
-      renderPage();
-      focusSelector('[data-action="stat-expired"]');
-      break;
-    case 'stat-available':
-      navigate('generate');
-      break;
     case 'set-tab':
       state.tab = el.getAttribute('data-tab');
       renderPage();
