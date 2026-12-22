@@ -406,6 +406,12 @@ table.vb-table{min-width:760px;width:100%}
 .vb-table .btn.pill{height:28px;padding:0 12px;font-size:13px}
 .vb-table .btn.pill:disabled{opacity:.45;cursor:not-allowed}
 .vb-table .code-chip{font-size:12.5px}
+.vb-actions{display:inline-flex;align-items:center;gap:8px}
+.vb-actions .btn.pill{min-width:66px}
+.fixed-card-bar{display:flex;align-items:flex-start;gap:10px;background:#f8fafc;border:1px solid #e7ecf2;border-radius:12px;padding:11px 12px;margin-bottom:14px}
+.fixed-card-bar .card-mini-main{min-width:0;flex:1}
+.fixed-card-bar .opt-code{white-space:normal;overflow-wrap:anywhere}
+.fixed-card-bar .opt-top{row-gap:4px}
 .vb-date{white-space:nowrap;color:#4b5563}
 .vb-empty{padding:38px 16px;text-align:center;color:#a6a6a6;font-size:13.5px}
 .vb-zero{padding:22px 16px;text-align:center;color:#a6a6a6}
@@ -682,7 +688,8 @@ body.notes-on .note-pin{display:inline-flex}
   .vb-table tbody td:nth-child(3)::before,.vb-table tbody td:nth-child(4)::before{content:attr(data-label);flex:none;font-size:12.5px;font-weight:500;color:var(--muted);line-height:1.5}
   .vb-table tbody td:nth-child(5){grid-column:1/-1}
   .vb-table tbody td:nth-child(5):empty{display:none}
-  .vb-table tbody td:nth-child(5) .btn.pill{width:100%;height:42px;padding:0 12px;font-size:14px;border-radius:9px}
+  .vb-table tbody td:nth-child(5) .vb-actions{display:flex;gap:8px}
+  .vb-table tbody td:nth-child(5) .btn.pill{flex:1 1 0;min-width:0;width:auto;height:42px;padding:0 12px;font-size:14px;border-radius:9px}
   .vb-val{min-width:0;text-align:right;overflow-wrap:anywhere;color:#1f2937;font-size:13.5px;line-height:1.5}
   .vb-val:empty::after{content:"—";color:#9aa3af}
   .vb-st{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.3px;border:1px solid transparent;line-height:1;white-space:nowrap}
@@ -1076,7 +1083,8 @@ var NOTES = [
   { t:'Empty state routes to Generate Cards', d:'When no unused card exists, the modal explains the block in plain words and offers one primary action: Go to Generate Cards. The verified user is remembered, so a banner on Generate Cards lets the reseller continue the recharge as soon as a card exists.' },
   { t:'Confirm with consequences spelled out', d:'The review step restates the before → after expiry and warns that the card is consumed immediately, bound to this user, and cannot be reused. Confirm is the only primary action and locks while processing.' },
   { t:'A receipt that ties card, user and dates together', d:'Success shows the audit trail — old expiry → new expiry, days added, masked card, “Marked as Used” — and the same recharge is appended to the history on the page behind it.' },
-  { t:'History answers “which card was used?”', d:'Every completed recharge is logged with the recharged account, the plan applied, the full card code and batch, the time and the new expiry. Search filters by account, plan or card code, so a reseller can reconcile stock in seconds.' }
+  { t:'History answers “which card was used?”', d:'Every completed recharge is logged with the recharged account, the plan applied, the full card code and batch, the time and the new expiry. Search filters by account, plan or card code, so a reseller can reconcile stock in seconds.' },
+  { t:'Recharge straight from a card in Batch Cards', d:'Every unused card in Batch Cards gets a Recharge action next to Lock. The card (and its plan) is already fixed, so the reseller only enters the recipient’s email or Brazilian mobile number, the account is verified, and Confirm recharge applies the card immediately — no plan picker or review step. Done returns to the batch list with the card now marked USED and bound to that account.' }
 ];
 
 /* =========================================================
@@ -1086,7 +1094,10 @@ function emptyRecharge(){
   return {
     step:0, userId:null, cardId:null, loading:false, result:null, error:'',
     /* Account lookup step (step 0) */
-    lookupType:'email', lookupValue:'', lookupState:'idle', lookupError:'', lookupUserId:null, lookupToken:0
+    lookupType:'email', lookupValue:'', lookupState:'idle', lookupError:'', lookupUserId:null, lookupToken:0,
+    /* Card-first mode: a specific unused card was chosen from Batch Cards, so
+       the plan is fixed and Confirm applies it right after the lookup. */
+    cardOnly:false, fromBatchId:null
   };
 }
 /* Live panel loads these from GET /api/v1/dashboard/stock (availableQty per plan);
@@ -1552,9 +1563,9 @@ function focusModal(){
   if (m){ try { m.focus({ preventScroll:true }); } catch (e) { m.focus(); } }
 }
 /* steps: 0 = Find user (account lookup), 1 = Select plan, 2 = Confirm, 3 = Done */
-function stepperHTML(step){
-  var labels = ['Find user','Select plan','Confirm','Done'];
-  var cur = step + 1;
+function stepperHTML(step, cardOnly){
+  var labels = cardOnly ? ['Find user','Confirm','Done'] : ['Find user','Select plan','Confirm','Done'];
+  var cur = cardOnly ? (step === 3 ? 3 : 1) : step + 1;
   var out = '<div class="stepper" aria-label="Recharge progress">';
   for (var i=0;i<labels.length;i++){
     var n = i + 1;
@@ -1633,19 +1644,20 @@ function lookupCardHTML(){
 function lookupHTML(){
   var r = state.recharge;
   var isPhone = r.lookupType === 'phone';
+  var busy = !!r.loading;
   return '<div class="lookup-wrap">' +
     '<div class="lookup-field">' +
       '<div class="lookup-label" id="lookupTypeLabel">Account type</div>' +
       '<div class="seg" role="group" aria-labelledby="lookupTypeLabel">' +
-        '<button type="button" class="seg-btn ' + (!isPhone ? 'active' : '') + '" data-action="set-lookup-type" data-type="email" aria-pressed="' + (!isPhone) + '">' + svg('mail', 16) + '<span>Email</span></button>' +
-        '<button type="button" class="seg-btn ' + (isPhone ? 'active' : '') + '" data-action="set-lookup-type" data-type="phone" aria-pressed="' + isPhone + '">' + svg('phone', 16) + '<span>Mobile</span><span class="seg-tag">+55</span></button>' +
+        '<button type="button" class="seg-btn ' + (!isPhone ? 'active' : '') + '" data-action="set-lookup-type" data-type="email" aria-pressed="' + (!isPhone) + '"' + (busy ? ' disabled' : '') + '>' + svg('mail', 16) + '<span>Email</span></button>' +
+        '<button type="button" class="seg-btn ' + (isPhone ? 'active' : '') + '" data-action="set-lookup-type" data-type="phone" aria-pressed="' + isPhone + '"' + (busy ? ' disabled' : '') + '>' + svg('phone', 16) + '<span>Mobile</span><span class="seg-tag">+55</span></button>' +
       '</div>' +
     '</div>' +
     '<div class="lookup-field">' +
       '<label class="lookup-label" for="lookupInput">' + (isPhone ? 'Brazil mobile number' : 'Email address') + pinSpan(3) + '</label>' +
       '<div class="lookup-input' + (isPhone ? ' has-prefix' : '') + '">' +
         (isPhone ? '<span class="lookup-prefix" aria-hidden="true">+55</span>' : '') +
-        '<input id="lookupInput" class="input" type="' + (isPhone ? 'tel' : 'email') + '" inputmode="' + (isPhone ? 'numeric' : 'email') + '" value="' + esc(lookupInputValue()) + '" placeholder="' + (isPhone ? '(11) 98742-1039' : 'name@example.com') + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="lookupMsg" />' +
+        '<input id="lookupInput" class="input" type="' + (isPhone ? 'tel' : 'email') + '" inputmode="' + (isPhone ? 'numeric' : 'email') + '" value="' + esc(lookupInputValue()) + '" placeholder="' + (isPhone ? '(11) 98742-1039' : 'name@example.com') + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="lookupMsg"' + (busy ? ' disabled' : '') + ' />' +
       '</div>' +
       '<div class="lookup-msg" id="lookupMsg" role="status" aria-live="polite"></div>' +
     '</div>' +
@@ -1966,6 +1978,18 @@ function rechargeStep3HTML(u){
     '<div class="success-note">' + svg('info', 16) + '<div>No card code was sent or shown to this user. The recharge is already active on the account.</div></div>' +
   '</div>';
 }
+function fixedCardBarHTML(card){
+  if (!card) return '';
+  var plan = PLANS[card.planId];
+  return '<div class="fixed-card-bar">' +
+    '<span class="card-mini-icon">' + svg('card', 18) + '</span>' +
+    '<div class="card-mini-main">' +
+      '<div class="opt-top"><span class="opt-plan">' + plan.name + ' card</span><span class="opt-days">+' + plan.days + ' days</span><span class="soft-tag green">Unused</span>' + pin(13) + '</div>' +
+      '<div class="opt-code">' + esc(card.code) + '</div>' +
+      '<div class="opt-sub">Batch ' + esc(card.batchNo) + ' · Applied directly to the account on confirm</div>' +
+    '</div>' +
+  '</div>';
+}
 function rechargeFooterHTML(step, isEmpty){
   var loading = state.recharge.loading;
   if (isEmpty){
@@ -1974,9 +1998,13 @@ function rechargeFooterHTML(step, isEmpty){
       '<div class="footer-right"><button type="button" class="btn btn-primary" data-action="goto-generate" data-user="' + state.recharge.userId + '">Go to Generate Cards ' + svg('arrowRight', 16) + '</button></div></div>';
   }
   if (step === 0){
+    var cardMode = !!state.recharge.cardOnly;
+    var nextLabel = cardMode
+      ? (loading ? '<span class="loading-spinner" aria-hidden="true"></span> Recharging…' : 'Confirm recharge')
+      : ('Recharge' + pinSpan(4) + svg('arrowRight', 16));
     return '<div class="modal-footer"><div class="footer-left">' +
-        '<button type="button" class="btn btn-default" data-action="close-modal">Cancel</button></div>' +
-      '<div class="footer-right"><button type="button" class="btn btn-primary" id="lookupNextBtn" data-action="lookup-next" ' + (state.recharge.lookupState === 'found' ? '' : 'disabled') + '>Recharge' + pinSpan(4) + svg('arrowRight', 16) + '</button></div></div>';
+        '<button type="button" class="btn btn-default" data-action="close-modal"' + (loading ? ' disabled' : '') + '>Cancel</button></div>' +
+      '<div class="footer-right"><button type="button" class="btn btn-primary' + (cardMode ? ' fixed' : '') + '" id="lookupNextBtn" data-action="lookup-next" ' + ((loading || state.recharge.lookupState !== 'found') ? 'disabled' : '') + '>' + nextLabel + '</button></div></div>';
   }
   if (step === 1){
     return '<div class="modal-footer"><div class="footer-left">' +
@@ -1996,15 +2024,17 @@ function rechargeFooterHTML(step, isEmpty){
 function rechargeModalHTML(){
   var r = state.recharge;
   if (r.step === 0){
+    var fixedCard = r.cardOnly ? state.cards.find(function(c){ return c.id === r.cardId; }) : null;
+    var title = fixedCard ? 'Recharge with card' : 'New Recharge';
     return '<div class="overlay">' +
       '<div class="modal modal-md" role="dialog" aria-modal="true" aria-labelledby="rechargeTitle" tabindex="-1">' +
         '<div class="modal-head">' +
-          '<div><h2 class="modal-title" id="rechargeTitle">New Recharge</h2>' +
-            '<p class="modal-sub">Enter the user’s account to check it before recharging.</p></div>' +
-          '<button type="button" class="icon-btn modal-close" data-action="close-modal" aria-label="Close">' + svg('x', 20) + '</button>' +
+          '<div><h2 class="modal-title" id="rechargeTitle">' + title + '</h2>' +
+            '<p class="modal-sub">' + (fixedCard ? 'Check the recipient account, then confirm to apply this card.' : 'Enter the user’s account to check it before recharging.') + '</p></div>' +
+          '<button type="button" class="icon-btn modal-close" data-action="close-modal" aria-label="Close"' + (r.loading ? ' disabled' : '') + '>' + svg('x', 20) + '</button>' +
         '</div>' +
-        stepperHTML(0) +
-        '<div class="modal-body">' + lookupHTML() + '</div>' +
+        stepperHTML(0, !!fixedCard) +
+        '<div class="modal-body">' + (fixedCard ? fixedCardBarHTML(fixedCard) : '') + lookupHTML() + '</div>' +
         rechargeFooterHTML(0, false) +
       '</div>' +
     '</div>';
@@ -2016,11 +2046,11 @@ function rechargeModalHTML(){
   return '<div class="overlay">' +
     '<div class="modal ' + (isEmpty ? 'modal-md' : '') + '" role="dialog" aria-modal="true" aria-labelledby="rechargeTitle" tabindex="-1">' +
       '<div class="modal-head">' +
-        '<div><h2 class="modal-title" id="rechargeTitle">New Recharge</h2>' +
+        '<div><h2 class="modal-title" id="rechargeTitle">' + (r.cardOnly ? 'Recharge with card' : 'New Recharge') + '</h2>' +
           '<p class="modal-sub">' + (r.step === 3 && !isEmpty ? 'Recharge complete' : 'Apply an unused card directly to this user’s account.') + '</p></div>' +
         '<button type="button" class="icon-btn modal-close" data-action="close-modal" aria-label="Close" ' + (r.loading ? 'disabled' : '') + '>' + svg('x', 20) + '</button>' +
       '</div>' +
-      (isEmpty ? '' : stepperHTML(r.step)) +
+      (isEmpty ? '' : stepperHTML(r.step, !!r.cardOnly)) +
       '<div class="modal-body">' + bodyHTML + '</div>' +
       rechargeFooterHTML(r.step, isEmpty) +
     '</div>' +
@@ -2090,8 +2120,15 @@ function viewBatchHTML(){
       var usedUser = c.usedBy ? userById(c.usedBy) : null;
       var usedByIdent = usedUser ? userIdent(usedUser) : (c.usedBy ? String(c.usedBy) : '');
       var lockDisabled = (label === 'USED' || label === 'EXPIRED');
-      var action = (c.ownedByReseller === false) ? '' :
-        '<button type="button" class="btn btn-default pill" data-action="lock-card" data-card="' + c.id + '"' + (lockDisabled ? ' disabled' : '') + '>' + (label === 'DISABLED' ? 'Unlock' : 'Lock') + '</button>';
+      var canRecharge = cardUsable(c);
+      var rechargeWhy = label === 'USED' ? 'Card already used' : (label === 'EXPIRED' ? 'Card has expired' : (label === 'DISABLED' ? 'Card is locked' : 'Card is not available'));
+      var action = '';
+      if (c.ownedByReseller !== false){
+        action = '<div class="vb-actions">' +
+          '<button type="button" class="btn btn-primary pill" data-action="recharge-card" data-card="' + c.id + '"' + (canRecharge ? '' : ' disabled title="' + rechargeWhy + '"') + '>Recharge</button>' +
+          '<button type="button" class="btn btn-default pill" data-action="lock-card" data-card="' + c.id + '"' + (lockDisabled ? ' disabled' : '') + '>' + (label === 'DISABLED' ? 'Unlock' : 'Lock') + '</button>' +
+        '</div>';
+      }
       return '<tr>' +
         '<td><span class="code-chip">' + c.code + '</span></td>' +
         '<td><span class="vb-st vb-st-' + label.toLowerCase() + '">' + label + '</span></td>' +
@@ -2219,6 +2256,28 @@ function confirmLookup(){
   if (!r || r.step !== 0 || r.lookupState !== 'found' || r.loading) return;
   var u = userById(r.lookupUserId);
   if (!u) return;
+  if (r.cardOnly){
+    /* Card-first mode: the card chosen in Batch Cards is already fixed, so
+       confirming the verified account applies it straight away. */
+    var fixedCard = state.cards.find(function(c){ return c.id === r.cardId; });
+    if (!fixedCard || !cardUsable(fixedCard)){
+      r.lookupState = 'error';
+      r.lookupError = 'This card is no longer available. Go back to Batch Cards and pick another card.';
+      r.lookupUserId = null;
+      updateLookupUI();
+      return;
+    }
+    r.userId = u.id;
+    r.error = '';
+    r.loading = true;
+    renderModal();
+    setTimeout(function(){
+      var rr = state.recharge;
+      if (!rr || !rr.cardOnly || rr.step !== 0 || !rr.loading || rr.userId !== u.id) return;
+      completeRecharge();
+    }, 800);
+    return;
+  }
   var choices = planChoices(u);
   var def = null;
   for (var i=0;i<choices.length;i++){
@@ -2231,6 +2290,21 @@ function confirmLookup(){
   r.step = 1;
   renderModal();
   focusModal();
+}
+function openCardRecharge(cardId){
+  var card = state.cards.find(function(c){ return c.id === cardId; });
+  if (!card || !cardUsable(card)) return;
+  clearLookupTimer();
+  var fromBatchId = (state.modal && state.modal.type === 'viewBatch') ? state.viewBatchId : null;
+  state.recharge = emptyRecharge();
+  state.recharge.cardOnly = true;
+  state.recharge.cardId = card.id;
+  state.recharge.fromBatchId = fromBatchId;
+  state.modal = { type:'recharge' };
+  document.body.classList.add('no-scroll');
+  renderModal();
+  focusModal();
+  focusSelector('#lookupInput');
 }
 function openViewBatch(batchId){
   state.viewBatchId = batchId;
@@ -2272,6 +2346,16 @@ function closeModal(){
   if (m.type === 'generate' && state.gen.loading) return;
   clearLookupTimer();
   var wasRecharge = m.type === 'recharge';
+  var r = state.recharge;
+  if (wasRecharge && r && r.fromBatchId && state.batches.some(function(b){ return b.id === r.fromBatchId; })){
+    /* Started from a card in Batch Cards: go back to the batch list instead of
+       dismissing everything, so the updated card status is visible at once. */
+    state.recharge = emptyRecharge();
+    state.modal = { type:'viewBatch' };
+    renderModal();
+    focusModal();
+    return;
+  }
   state.modal = null;
   state.viewBatchId = null;
   state.recharge = emptyRecharge();
@@ -2313,6 +2397,15 @@ function completeRecharge(){
   var card = state.cards.find(function(c){ return c.id === r.cardId; });
   if (!u || !card || !cardUsable(card)){
     r.loading = false;
+    if (r.cardOnly){
+      r.step = 0;
+      r.userId = null;
+      r.lookupState = 'error';
+      r.lookupError = 'This card is no longer available. Go back to Batch Cards and pick another card.';
+      r.lookupUserId = null;
+      renderModal();
+      return;
+    }
     r.error = 'This card is no longer available. Go back and choose another plan.';
     r.step = 2;
     renderModal();
@@ -2627,6 +2720,9 @@ function handleAction(action, el, e){
     }
     case 'lock-card':
       toggleCardLock(el.getAttribute('data-card'));
+      break;
+    case 'recharge-card':
+      openCardRecharge(el.getAttribute('data-card'));
       break;
     case 'export-batch':
       exportBatch(el.getAttribute('data-batch'));
