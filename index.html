@@ -1012,7 +1012,7 @@ var NOTES = [
   { t:'One job: recharge a user', d:'The user list is gone. “Recharge for users” contains only a primary New Recharge action and a history of recharges already made, so nothing competes with the next action.' },
   { t:'History instead of a user list', d:'Resellers usually arrive knowing which account to top up — they have the customer’s email or phone. The page no longer lists every user and status; it shows completed recharges and lets the reseller start from the account they already have.' },
   { t:'Email or Brazilian mobile, with +55 locked', d:'Email and Mobile are a segmented switch above the field. Mobile keeps the +55 country code as a fixed prefix and formats the number as (DDD) 9XXXX-XXXX, so the same account is always entered the same way.' },
-  { t:'Verify before Recharge unlocks', d:'The account is checked once the input is complete (or on Enter). Recharge stays disabled until a matching account is found; invalid formats and unknown accounts show a specific inline message instead of a generic failure.' },
+  { t:'Verify before Recharge unlocks', d:'Nothing is checked while typing. A mobile number is checked automatically once all 11 digits are in; email and mobile are checked when the field loses focus or on Enter. Recharge stays disabled until a matching account is found; invalid formats and unknown accounts show a specific inline message instead of a generic failure.' },
   { t:'Status is binary: Active or Expired', d:'When the account is found, a result card repeats the account, current plan and expiry date and labels it Active (not expired) or Expired. The note beneath explains whether the new plan extends the current expiry or starts from today.' },
   { t:'Confirm who is being recharged', d:'Every step after lookup repeats the target user: avatar, email or phone, current plan, expiry date and status tag. Direct recharge is irreversible, so identity is never left to memory.' },
   { t:'Pick a plan — the first card is applied automatically', d:'Only plans that still hold unused cards are offered, so the reseller can never pick an empty plan. Choosing a plan immediately applies the first unused card of its newest in-stock batch; there is no batch dropdown and no card list to expand. The user’s current plan is preselected when it has stock (otherwise the first available plan, clearly tagged “Plan change”), and codes stay masked because the card is applied, not delivered.' },
@@ -1669,12 +1669,8 @@ function runLookup(){
     updateLookupUI();
   }, 320);
 }
-function scheduleLookup(){
+function clearLookupTimer(){
   if (lookupTimer){ clearTimeout(lookupTimer); lookupTimer = null; }
-  var r = state.recharge;
-  if (!r || r.step !== 0) return;
-  if (!String(r.lookupValue || '').trim()) return;
-  lookupTimer = setTimeout(function(){ lookupTimer = null; runLookup(); }, 450);
 }
 
 function emptyCardsSVG(){
@@ -2661,12 +2657,11 @@ document.addEventListener('input', function(e){
     lr.lookupUserId = null;
     lr.lookupToken = (lr.lookupToken || 0) + 1;
     updateLookupUI();
-    if (lr.lookupType === 'phone'){
-      /* Mobile numbers are not validated while typing: only check once all
-         11 digits (DDD + 9) are in, or when the field loses focus. */
-      if (String(lr.lookupValue || '').length === 11) runLookup();
-    } else {
-      scheduleLookup();
+    if (lr.lookupType === 'phone' && String(lr.lookupValue || '').length === 11){
+      /* Mobile numbers are not validated while typing: check automatically once
+         all 11 digits (DDD + 9) are in, or on blur / Enter. Email waits for
+         blur or Enter because it has no fixed length. */
+      runLookup();
     }
   } else if (t.id === 'genPlan'){
     state.gen.planId = t.value;
@@ -2705,14 +2700,28 @@ document.addEventListener('change', function(e){
   }
 });
 
+function validateLookupOnLeave(){
+  var lr = state.recharge;
+  if (!lr || lr.step !== 0 || lr.lookupState !== 'idle') return;
+  if (lr.lookupType === 'phone'){
+    var digits = normalizePhoneDigits(lr.lookupValue);
+    if (digits && digits.length !== 11) runLookup();
+  } else if (String(lr.lookupValue || '').trim()){
+    runLookup();
+  }
+}
+/* Leaving the field (blur) or tapping/clicking anywhere outside it completes
+   the entry and triggers validation — on mobile a tap on blank space may not
+   blur the input, so pointerdown covers it too. */
 document.addEventListener('focusout', function(e){
   var t = e.target;
   if (!(t instanceof Element) || t.id !== 'lookupInput') return;
-  var lr = state.recharge;
-  if (!lr || lr.step !== 0 || lr.lookupType !== 'phone') return;
-  if (lr.lookupState !== 'idle') return;
-  var digits = normalizePhoneDigits(lr.lookupValue);
-  if (digits && digits.length !== 11) runLookup();
+  validateLookupOnLeave();
+});
+document.addEventListener('pointerdown', function(e){
+  var t = e.target;
+  if (!(t instanceof Element) || t.closest('.lookup-input')) return;
+  validateLookupOnLeave();
 });
 
 document.addEventListener('submit', function(e){
