@@ -267,47 +267,11 @@ table.users{width:100%;border-collapse:collapse;min-width:640px}
 .pick-left{min-width:0}
 .pick-title{font-size:14.5px;font-weight:600;margin:0;color:var(--text);display:flex;align-items:center;line-height:1.4}
 .pick-count{font-size:12.5px;color:var(--muted);background:#f3f5f8;border-radius:999px;padding:2px 9px;font-weight:500;white-space:nowrap}
-.filter-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.chip-row{display:flex;gap:6px;flex-wrap:wrap}
-.chip{appearance:none;border:1px solid #e1e6ee;background:#fff;color:#5b6574;font-family:inherit;font-size:12.5px;font-weight:500;height:28px;padding:0 10px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:all .14s}
-.chip:hover{border-color:#b9c5d6;color:var(--text)}
-.chip:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
-.chip.active{background:#e6f4ff;border-color:#91caff;color:#0958d9;font-weight:600}
-.pick-search{position:relative;flex:1;min-width:140px}
-.pick-search svg{position:absolute;left:9px;top:9px;color:#9aa3af;pointer-events:none}
-.pick-search input{width:100%;height:32px;border:1px solid #dfe4ec;border-radius:8px;padding:0 10px 0 29px;font-family:inherit;font-size:13px;color:var(--text);outline:none;background:#fff;transition:border-color .15s,box-shadow .15s}
-.pick-search input::placeholder{color:#a0a7b3}
-.pick-search input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(22,119,255,.12)}
-.batch-list{display:flex;flex-direction:column;gap:8px;max-height:404px;overflow-y:auto;padding:2px;margin:-2px}
-.batch{position:relative;border:1.5px solid #e5e9f0;border-radius:11px;background:#fff;min-width:0;flex:none;transition:border-color .15s,box-shadow .15s}
-.batch.open{border-color:#9cc2ff;box-shadow:0 0 0 3px rgba(22,119,255,.08)}
-.batch.has-selected:not(.open){border-color:#bfe0b4}
-.batch.exhausted{border-style:dashed;border-color:#e3e8ef;background:#fbfcfd}
-.batch-head{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:transparent;font-family:inherit;text-align:left;cursor:pointer;color:inherit}
-.batch-head:hover{background:#fafcff}
-.batch-head:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
-.batch-head:disabled{cursor:not-allowed}
-.batch-head:disabled:hover{background:transparent}
-.batch-chev{width:24px;height:24px;border-radius:7px;background:#f1f5fa;color:#5b6574;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:transform .16s,background .15s,color .15s}
-.batch.open .batch-head{position:sticky;top:-2px;z-index:2;background:#fff;border-radius:10px 10px 0 0}
-.batch.open .batch-chev{transform:rotate(90deg);background:#e6f1ff;color:#1677ff}
-.batch.has-selected:not(.open) .batch-chev{background:#eaf7e3;color:#2f7a17}
-.batch.exhausted .batch-chev{background:#f3f5f8;color:#b3bcc9}
-.batch-main{flex:1;min-width:0;display:block}
-.batch-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.batch-plan{font-size:14px;font-weight:600;color:var(--text);line-height:1.4;white-space:nowrap}
-.batch-sub{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stock-ok{font-weight:600;color:#2f7a17}
-.stock-none{font-weight:600;color:#8a93a2}
-.batch.exhausted .code-chip{background:#f5f6f8;color:#8a93a2;border-color:#ebeff4}
-.batch.exhausted .batch-plan{color:#8a93a2}
-.batch.exhausted .opt-days{background:#f1f3f6;color:#8a93a2}
-.batch.exhausted .soft-tag{opacity:.72}
-.batch-body{border-top:1px solid #e6eefb;border-radius:0 0 9px 9px;padding:8px;background:#f7faff;display:flex;flex-direction:column;gap:6px}
-.batch-note{font-size:12px;color:#5b6574;padding:1px 3px 2px;line-height:1.45}
-.batch-body .card-option{padding:8px 10px;border-radius:9px;border-color:#e2e9f3}
-.batch-body .opt-code{margin-top:0;font-size:13.5px;font-weight:600;color:var(--text);line-height:1.45}
-.batch-body .opt-sub{margin-top:1px;font-size:11.5px}
+.plan-list{display:flex;flex-direction:column;gap:8px}
+.plan-option{align-items:center;padding:12px 13px}
+.plan-option .radio-dot{margin-top:0}
+.plan-option .opt-sub{margin-top:3px;font-size:12.5px}
+.plan-picked{width:22px;height:22px;border-radius:50%;background:#e8f3ff;color:#1677ff;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-left:2px}
 .card-option{display:flex;align-items:flex-start;gap:10px;border:1.5px solid #e5e9f0;border-radius:11px;padding:11px 12px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s,box-shadow .15s;position:relative}
 .card-option:hover{border-color:#b7c6dc;background:#fbfcfe}
 .card-option.selected{border-color:var(--primary);background:#f5f9ff;box-shadow:0 0 0 3px rgba(22,119,255,.10)}
@@ -507,7 +471,6 @@ body.notes-on .note-pin{display:inline-flex}
   .tab{flex:1;justify-content:center;padding:6px 9px}
   .search-box,.search-input{width:100%}
   .pick-grid{grid-template-columns:1fr}
-  .batch-list{max-height:300px}
   .confirm-two{grid-template-columns:1fr}
   .confirm-two .confirm-sec + .confirm-sec{border-left:0;border-top:1px solid #eef1f5}
   .overlay{padding:12px 10px}
@@ -721,7 +684,7 @@ var NOTES = [
   { t:'Row-level Recharge keeps the user in context', d:'The reseller never copies a user ID into another screen. Each row carries one clear primary action, and expiring rows are tinted with an amber edge so they scan faster than the rest of the list.' },
   { t:'Warn about zero inventory before the click', d:'When there are no unused cards and users need attention, an inline banner says so and links to Generate Cards. The modal still guards the same rule, but the reseller is not walked into a dead end.' },
   { t:'Confirm who is being recharged', d:'Every step of the modal repeats the target user: avatar, email or phone, current plan, expiry date and a live status tag. Direct recharge is irreversible, so identity is never left to memory.' },
-  { t:'Batch first, then the card', d:'Inventory is organised in batches, and each batch holds several cards. The picker lists batches with their unused stock: only batches that still have stock can be opened; exhausted batches stay visible but disabled. After opening a batch, the reseller picks one unused card inside it. Same-plan batches come first, plan changes are labelled “Plan change”, and codes stay masked because the card is applied, not delivered.' },
+  { t:'Pick a plan — the first card is applied automatically', d:'Only plans that still hold unused cards are offered, so the reseller can never pick an empty plan. Choosing a plan immediately applies the first unused card of its newest in-stock batch; there is no batch dropdown and no card list to expand. The user’s current plan is preselected when it has stock (otherwise the first available plan, clearly tagged “Plan change”), and codes stay masked because the card is applied, not delivered.' },
   { t:'Preview the outcome before committing', d:'Selecting a card updates “After recharge” instantly: new plan, new expiry and days added. Expired users start from today; active users extend from their current expiry. “Same plan” versus “Plan change” is explicit.' },
   { t:'Empty state routes to Generate Cards', d:'When no unused card exists, the modal explains the block in plain words and offers one primary action: Go to Generate Cards. The pending user is remembered, so a banner on Generate Cards lets the reseller continue the recharge as soon as a card exists.' },
   { t:'Confirm with consequences spelled out', d:'The review step restates the before → after expiry and warns that the card is consumed immediately, bound to this user, and cannot be reused. Confirm is the only primary action and locks while processing.' },
@@ -733,7 +696,7 @@ var NOTES = [
    State
    ========================================================= */
 function emptyRecharge(){
-  return { step:1, userId:null, cardId:null, openBatchId:null, loading:false, result:null, error:'' };
+  return { step:1, userId:null, cardId:null, loading:false, result:null, error:'' };
 }
 /* Live panel loads these from GET /api/v1/dashboard/stock (availableQty per plan);
    the prototype keeps the same shape locally so “Available: N” and the
@@ -747,7 +710,6 @@ var state = {
   tab:'all', search:'',
   modal:null, viewBatchId:null, vb:emptyVb(), planStock:defaultPlanStock(), recharge:emptyRecharge(),
   pendingUserId:null, openerUserId:null,
-  cFilter:'all', cSearch:'',
   gen:{ planId:'', qty:'1', remark:'', error:'', errorType:'', loading:false },
   lastRecharged:null,
   openSubs:new Set(),
@@ -855,8 +817,6 @@ function resetData(scenario){
   state.cardSeq = 0;
   state.tab = 'all';
   state.search = '';
-  state.cFilter = 'all';
-  state.cSearch = '';
   state.lastRecharged = null;
   state.planStock = defaultPlanStock();
   state.vb = emptyVb();
@@ -1234,7 +1194,7 @@ function focusModal(){
   if (m){ try { m.focus({ preventScroll:true }); } catch (e) { m.focus(); } }
 }
 function stepperHTML(step){
-  var labels = ['Select card','Confirm','Done'];
+  var labels = ['Select plan','Confirm','Done'];
   var out = '<div class="stepper" aria-label="Recharge progress">';
   for (var i=0;i<labels.length;i++){
     var n = i + 1;
@@ -1289,27 +1249,20 @@ function emptyRechargeHTML(u){
       '</div>' +
     '</div>';
 }
+/* Picker is plan-first: only plans that still hold usable cards are offered,
+   and each plan resolves to the first unused card of its newest in-stock batch. */
 function pickerData(u){
   var avail = availableCards();
-  var q = state.cSearch.trim().toLowerCase();
   var rows = [];
   state.batches.forEach(function(b){
     var plan = PLANS[b.planId];
     var cards = state.cards.filter(function(c){ return c.batchId === b.id; });
     var locked = b.status === 'DISABLED';
-    var unusedCards = locked ? [] : cards.filter(function(c){ return c.status === 'UNUSED'; });
+    var unusedCards = locked ? [] : cards.filter(cardUsable);
     var used = cards.length - unusedCards.length;
-    var textMatch = !q || b.batchNo.toLowerCase().indexOf(q) !== -1 || (b.remark || '').toLowerCase().indexOf(q) !== -1 || plan.name.toLowerCase().indexOf(q) !== -1;
-    var codeMatches = q ? unusedCards.filter(function(c){ return c.code.toLowerCase().indexOf(q) !== -1; }) : [];
-    if (state.cFilter !== 'all' && b.planId !== state.cFilter) return;
-    if (q){
-      if (!unusedCards.length) return;
-      if (!textMatch && !codeMatches.length) return;
-    }
-    var byCode = !!q && !textMatch && codeMatches.length > 0;
     rows.push({
       batch:b, plan:plan, cards:cards, unusedCards:unusedCards, unused:unusedCards.length, used:used, total:cards.length,
-      locked:locked, same:b.planId === u.planId, byCode:byCode, visibleCards:byCode ? codeMatches : unusedCards
+      locked:locked, same:b.planId === u.planId
     });
   });
   rows.sort(function(a,b){
@@ -1329,90 +1282,54 @@ function pickerData(u){
   }).length;
   return { avail:avail, rows:rows, plansPresent:plansPresent, inStockBatches:inStockBatches };
 }
-function batchHTML(row){
-  var b = row.batch, plan = row.plan;
-  var hasStock = row.unused > 0;
-  var open = hasStock && state.recharge.openBatchId === b.id;
-  var selectedHere = row.unusedCards.some(function(c){ return c.id === state.recharge.cardId; });
-  var sub;
-  if (hasStock){
-    sub = '<b class="stock-ok">' + row.unused + ' unused</b> of ' + row.total + ' · Generated ' + fmtDate(b.createdAt) +
-      (b.remark ? ' · “' + esc(b.remark) + '”' : '');
-  } else if (row.locked){
-    sub = '<span class="stock-none">Locked</span> · cards in this batch cannot be used';
-  } else {
-    sub = '<span class="stock-none">No stock</span> · all ' + row.total + ' card' + (row.total === 1 ? '' : 's') + ' used';
-  }
-  var chev = (selectedHere && !open) ? svg('check', 14) : svg('chevronRight', 15);
-  var body = '';
-  if (hasStock && open){
-    body = '<div class="batch-body" id="batchBody-' + b.id + '" role="radiogroup" aria-label="Unused cards in batch ' + b.batchNo + '">' +
-      (row.byCode ? '<div class="batch-note">' + row.visibleCards.length + ' of ' + row.unused + ' unused card' + (row.unused === 1 ? '' : 's') + ' match “' + esc(state.cSearch.trim()) + '”</div>' : '') +
-      row.visibleCards.map(function(c){ return batchCardHTML(row, c); }).join('') +
-    '</div>';
-  }
-  return '<div class="batch ' + (open ? 'open ' : '') + (hasStock ? '' : 'exhausted ') + (selectedHere ? 'has-selected' : '') + '" data-batch="' + b.id + '">' +
-    '<button type="button" class="batch-head" data-action="toggle-batch" data-batch="' + b.id + '" aria-expanded="' + (open ? 'true' : 'false') + '"' +
-      (hasStock ? (open ? ' aria-controls="batchBody-' + b.id + '"' : '') : ' disabled') +
-      ' title="' + (hasStock ? (open ? 'Hide cards in this batch' : 'Show unused cards in this batch') : (row.locked ? 'Batch is locked — unlock it in Generate Cards to use its cards' : 'No unused cards left in this batch')) + '">' +
-      '<span class="batch-chev" aria-hidden="true">' + chev + '</span>' +
-      '<span class="batch-main">' +
-        '<span class="batch-top">' +
-          '<span class="code-chip">' + b.batchNo + '</span>' +
-          '<span class="batch-plan">' + plan.name + '</span>' +
-          '<span class="opt-days">+' + plan.days + ' days</span>' +
-          (row.same ? '<span class="soft-tag green">Same plan</span>' : '<span class="soft-tag amber">Plan change</span>') +
-        '</span>' +
-        '<span class="batch-sub">' + sub + '</span>' +
-      '</span>' +
-    '</button>' +
-    body +
-  '</div>';
-}
-function batchCardHTML(row, c){
-  var selected = state.recharge.cardId === c.id;
-  var pos = row.cards.indexOf(c) + 1;
-  return '<label class="card-option ' + (selected ? 'selected' : '') + '" data-action="pick-card" data-card="' + c.id + '">' +
-    '<input type="radio" name="rechargeCard" value="' + c.id + '" ' + (selected ? 'checked' : '') + ' aria-label="Card ' + pos + ' of ' + row.total + ', ' + maskCode(c.code) + '" />' +
-    '<span class="radio-dot" aria-hidden="true"></span>' +
-    '<span class="opt-body">' +
-      '<span class="opt-code">' + maskCode(c.code) + '</span>' +
-      '<span class="opt-sub">Card ' + pos + ' of ' + row.total + ' · Unused</span>' +
-    '</span>' +
-  '</label>';
-}
-function batchListHTML(){
-  var u = userById(state.recharge.userId);
-  if (!u) return '';
+function planChoices(u){
   var data = pickerData(u);
-  if (!data.rows.length){
-    return '<div class="options-empty">' + svg('search', 22) +
-      '<span>No batches with unused cards match your filter.</span>' +
-      '<button type="button" class="btn btn-default btn-sm" data-action="reset-card-filters">Reset filters</button></div>';
-  }
-  return data.rows.map(batchHTML).join('');
-}
-function chipsHTML(u){
-  var data = pickerData(u);
-  if (data.plansPresent.length <= 1) return '';
-  var out = '<button type="button" class="chip ' + (state.cFilter === 'all' ? 'active' : '') + '" data-action="set-card-filter" data-filter="all">All <span>' + data.avail.length + '</span></button>';
+  var out = [];
   data.plansPresent.forEach(function(pid){
-    var count = data.avail.filter(function(c){ return c.planId === pid; }).length;
-    out += '<button type="button" class="chip ' + (state.cFilter === pid ? 'active' : '') + '" data-action="set-card-filter" data-filter="' + pid + '">' + PLANS[pid].name + ' <span>' + count + '</span></button>';
+    var row = null;
+    for (var i=0;i<data.rows.length;i++){
+      if (data.rows[i].unused > 0 && data.rows[i].batch.planId === pid){ row = data.rows[i]; break; }
+    }
+    if (!row || !row.unusedCards.length) return;
+    var count = 0, batchIds = {};
+    data.avail.forEach(function(c){
+      if (c.planId !== pid) return;
+      count++;
+      batchIds[c.batchId] = 1;
+    });
+    out.push({
+      planId:pid, plan:PLANS[pid], card:row.unusedCards[0], batch:row.batch,
+      count:count, batchCount:Object.keys(batchIds).length, same:pid === u.planId
+    });
   });
   return out;
 }
-function refreshPicker(){
-  var u = userById(state.recharge.userId);
-  if (!u) return;
-  var list = document.getElementById('batchList');
-  if (list){
-    var st = list.scrollTop;
-    list.innerHTML = batchListHTML();
-    list.scrollTop = st;
+function planListHTML(u){
+  var choices = planChoices(u);
+  if (!choices.length){
+    return '<div class="options-empty">' + svg('card', 22) +
+      '<span>No plan has unused cards right now.</span>' +
+      '<button type="button" class="btn btn-default btn-sm" data-action="goto-generate" data-user="' + u.id + '">Go to Generate Cards</button></div>';
   }
-  var chips = document.getElementById('planChips');
-  if (chips) chips.innerHTML = chipsHTML(u);
+  var r = state.recharge;
+  return choices.map(function(ch){
+    var selected = r.cardId === ch.card.id;
+    return '<label class="card-option plan-option ' + (selected ? 'selected' : '') + '" data-action="pick-plan" data-plan="' + ch.planId + '">' +
+      '<input type="radio" name="rechargePlan" value="' + ch.planId + '" ' + (selected ? 'checked' : '') + ' />' +
+      '<span class="radio-dot" aria-hidden="true"></span>' +
+      '<span class="opt-body">' +
+        '<span class="opt-top">' +
+          '<span class="opt-plan">' + ch.plan.name + '</span>' +
+          '<span class="opt-days">+' + ch.plan.days + ' days</span>' +
+          (ch.same ? '<span class="soft-tag green">Same plan</span>' : '<span class="soft-tag amber">Plan change</span>') +
+        '</span>' +
+        '<span class="opt-sub">' + ch.count + ' unused card' + (ch.count === 1 ? '' : 's') +
+          (ch.batchCount > 1 ? ' in ' + ch.batchCount + ' batches' : '') +
+          ' · auto-applies ' + maskCode(ch.card.code) + '</span>' +
+      '</span>' +
+      (selected ? '<span class="plan-picked" aria-hidden="true">' + svg('check', 14) + '</span>' : '') +
+    '</label>';
+  }).join('');
 }
 function summaryHTML(u){
   var st = statusOf(u);
@@ -1421,11 +1338,11 @@ function summaryHTML(u){
   var relCls = st === 'expired' ? 'red' : (st === 'expiring' ? 'amber' : '');
   var selectedBlock, newPlanBlock, resultBlock;
   if (!card){
-    selectedBlock = '<div class="sum-empty">No card selected yet</div>';
+    selectedBlock = '<div class="sum-empty">No plan selected yet</div>';
     newPlanBlock = '<span class="v" style="color:#8a93a2">—</span>';
     resultBlock = '<div class="sum-result is-empty"><div class="sum-result-label">New expiry</div>' +
-      '<div class="sum-result-date">Select a card</div>' +
-      '<div class="sum-result-hint">Open a batch with unused cards, then pick a card to preview the new plan and expiry date.</div></div>';
+      '<div class="sum-result-date">Select a plan</div>' +
+      '<div class="sum-result-hint">Choose a plan to preview the new plan and expiry date.</div></div>';
   } else {
     var calc = computeRecharge(u, card);
     var selPlan = PLANS[card.planId];
@@ -1453,23 +1370,15 @@ function summaryHTML(u){
 }
 function rechargeStep1HTML(u){
   var data = pickerData(u);
-  var filters = '';
-  var showChips = data.plansPresent.length > 1;
-  var showSearch = data.avail.length > 2;
-  if (showChips || showSearch){
-    filters = '<div class="filter-row">' +
-      (showChips ? '<div class="chip-row" id="planChips">' + chipsHTML(u) + '</div>' : '') +
-      (showSearch ? '<div class="pick-search">' + svg('search', 14) + '<input id="cardSearch" type="text" placeholder="Search batch or card code" value="' + esc(state.cSearch) + '" autocomplete="off" aria-label="Search batches or cards" /></div>' : '') +
-    '</div>';
-  }
-  var countTxt = data.avail.length + ' unused in ' + data.inStockBatches + ' batch' + (data.inStockBatches === 1 ? '' : 'es');
+  var choices = planChoices(u);
+  var countTxt = data.avail.length + ' unused card' + (data.avail.length === 1 ? '' : 's') +
+    ' · ' + choices.length + ' plan' + (choices.length === 1 ? '' : 's');
   return contextBarHTML(u) +
     '<div class="pick-grid">' +
-      '<section class="pick-left" aria-label="Choose a batch and then a recharge card">' +
-        '<div class="pick-head"><h3 class="pick-title">Select a batch, then a card ' + pin(7) + '</h3>' +
+      '<section class="pick-left" aria-label="Choose a plan; its first unused card is applied">' +
+        '<div class="pick-head"><h3 class="pick-title">Select a plan ' + pin(7) + '</h3>' +
           '<span class="pick-count">' + countTxt + '</span></div>' +
-        filters +
-        '<div id="batchList" class="batch-list">' + batchListHTML() + '</div>' +
+        '<div class="plan-list" id="planList">' + planListHTML(u) + '</div>' +
       '</section>' +
       '<aside class="summary" aria-label="Recharge preview">' + summaryHTML(u) + '</aside>' +
     '</div>';
@@ -1696,17 +1605,15 @@ function openRecharge(userId){
   var u = userById(userId);
   if (!u) return;
   state.openerUserId = u.id;
-  state.cFilter = 'all';
-  state.cSearch = '';
-  /* Default selection: first in-stock batch of the user's current plan,
-     then the first unused card inside it. No same-plan stock → leave empty. */
-  var data = pickerData(u);
-  var defRow = null;
-  for (var i=0;i<data.rows.length;i++){
-    if (data.rows[i].unused > 0 && data.rows[i].same){ defRow = data.rows[i]; break; }
+  /* Plan-first default: the user's current plan when it still has cards,
+     otherwise the first plan that does. Its first unused card is applied. */
+  var choices = planChoices(u);
+  var def = null;
+  for (var i=0;i<choices.length;i++){
+    if (choices[i].same){ def = choices[i]; break; }
   }
-  var defCard = defRow ? defRow.unusedCards[0] : null;
-  state.recharge = { step:1, userId:u.id, cardId:defCard ? defCard.id : null, openBatchId:defRow ? defRow.batch.id : null, loading:false, result:null, error:'' };
+  if (!def && choices.length) def = choices[0];
+  state.recharge = { step:1, userId:u.id, cardId:def ? def.card.id : null, loading:false, result:null, error:'' };
   state.modal = { type:'recharge' };
   document.body.classList.add('no-scroll');
   renderModal();
@@ -1721,27 +1628,23 @@ function openViewBatch(batchId){
   renderModal();
   focusModal();
 }
-function selectCard(cardId){
+function selectPlan(planId){
   var r = state.recharge;
   if (!r || r.step !== 1 || r.loading) return;
-  var card = state.cards.find(function(c){ return c.id === cardId && cardUsable(c); });
-  if (!card) return;
-  var prevScroll = 0;
-  var listEl = document.getElementById('batchList');
-  if (listEl) prevScroll = listEl.scrollTop;
-  r.cardId = cardId;
-  r.openBatchId = card.batchId;
+  var u = userById(r.userId);
+  if (!u) return;
+  var choices = planChoices(u);
+  var ch = null;
+  for (var i=0;i<choices.length;i++){
+    if (choices[i].planId === planId){ ch = choices[i]; break; }
+  }
+  if (!ch || !ch.card || r.cardId === ch.card.id) return;
+  r.cardId = ch.card.id;
   r.error = '';
   renderModal();
   requestAnimationFrame(function(){
-    var list = document.getElementById('batchList');
-    if (list) list.scrollTop = prevScroll;
-    var el = document.querySelector('.card-option.selected input');
-    if (el){
-      try { el.focus({ preventScroll:true }); } catch (e) {}
-      var opt = el.closest('.card-option');
-      if (opt){ try { opt.scrollIntoView({ block:'nearest' }); } catch (e) {} }
-    }
+    var el = document.querySelector('.plan-option.selected input');
+    if (el){ try { el.focus({ preventScroll:true }); } catch (e) {} }
   });
 }
 function closeUserMenu(){
@@ -1805,7 +1708,7 @@ function completeRecharge(){
   var card = state.cards.find(function(c){ return c.id === r.cardId; });
   if (!u || !card || !cardUsable(card)){
     r.loading = false;
-    r.error = 'This card is no longer available. Go back and choose another card.';
+    r.error = 'This card is no longer available. Go back and choose another plan.';
     r.step = 2;
     renderModal();
     return;
@@ -2091,36 +1994,9 @@ function handleAction(action, el, e){
     case 'close-modal':
       closeModal();
       break;
-    case 'pick-card':
+    case 'pick-plan':
       e.preventDefault();
-      selectCard(el.getAttribute('data-card'));
-      break;
-    case 'toggle-batch': {
-      var rb = state.recharge;
-      if (!rb || rb.step !== 1 || rb.loading) return;
-      var bid = el.getAttribute('data-batch');
-      rb.openBatchId = (rb.openBatchId === bid) ? null : bid;
-      refreshPicker();
-      requestAnimationFrame(function(){
-        var head = document.querySelector('.batch-head[data-batch="' + bid + '"]');
-        if (head){
-          try { head.focus({ preventScroll:true }); } catch (e) {}
-          try { head.scrollIntoView({ block:'nearest' }); } catch (e) {}
-        }
-      });
-      break;
-    }
-    case 'set-card-filter':
-      state.cFilter = el.getAttribute('data-filter');
-      state.recharge.openBatchId = null;
-      renderModal();
-      focusSelector('.chip.active');
-      break;
-    case 'reset-card-filters':
-      state.cFilter = 'all';
-      state.cSearch = '';
-      renderModal();
-      focusSelector('#cardSearch');
+      selectPlan(el.getAttribute('data-plan'));
       break;
     case 'recharge-next': {
       var r1 = state.recharge;
@@ -2182,9 +2058,6 @@ document.addEventListener('input', function(e){
     var clearBtn = document.getElementById('searchClear');
     if (clearBtn) clearBtn.style.display = t.value ? 'inline-flex' : 'none';
     updateUsersList();
-  } else if (t.id === 'cardSearch'){
-    state.cSearch = t.value;
-    refreshPicker();
   } else if (t.id === 'genPlan'){
     state.gen.planId = t.value;
     clearGenError();
@@ -2217,8 +2090,8 @@ document.addEventListener('change', function(e){
       toast('This prototype includes English strings only. Portuguese reuses the existing i18n keys.', 'info');
       t.value = 'en';
     }
-  } else if (t.name === 'rechargeCard'){
-    if (state.recharge.cardId !== t.value) selectCard(t.value);
+  } else if (t.name === 'rechargePlan'){
+    selectPlan(t.value);
   }
 });
 
