@@ -402,25 +402,6 @@ table.vb-table{min-width:760px;width:100%}
 .select.vb-size-select{width:auto;height:30px;font-size:13px;padding:0 28px 0 10px}
 .vb-footer .pager button{width:28px;height:28px;border-radius:6px}
 
-/* ---------- design notes ---------- */
-.note-pin{display:none;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#7c3aed;color:#fff;font-size:11px;font-weight:700;line-height:1;flex:none;border:2px solid #fff;box-shadow:0 1px 4px rgba(109,40,217,.42);cursor:pointer;vertical-align:middle;margin-left:6px;padding:0;font-family:inherit;animation:pinPop .2s ease both}
-body.notes-on .note-pin{display:inline-flex}
-.note-pin:focus-visible{outline:2px solid #7c3aed;outline-offset:2px}
-.drawer-mask{position:fixed;inset:0;background:rgba(15,23,42,.28);z-index:940;opacity:0;pointer-events:none;transition:opacity .2s ease}
-.drawer-mask.open{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(408px,100vw);background:#fff;z-index:950;box-shadow:-12px 0 36px rgba(15,23,42,.16);transform:translateX(102%);transition:transform .24s cubic-bezier(.2,.8,.3,1);display:flex;flex-direction:column;visibility:hidden}
-.drawer.open{transform:none;visibility:visible}
-.drawer-head{padding:18px 16px 14px 22px;border-bottom:1px solid var(--border-2);display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex:none}
-.drawer-title{font-size:17px;font-weight:600;color:var(--text);line-height:1.4}
-.drawer-sub{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.5}
-.drawer-body{padding:8px 22px 26px;overflow-y:auto;flex:1}
-.note-item{display:flex;gap:11px;padding:11px 0;border-bottom:1px dashed #edf0f5;border-radius:6px}
-.note-item:last-child{border-bottom:0}
-.note-num{width:22px;height:22px;border-radius:50%;background:#ede9fe;color:#6d28d9;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-top:1px;line-height:1}
-.note-title{font-size:14px;font-weight:600;color:var(--text);line-height:1.45}
-.note-text{font-size:13px;color:#5b6574;line-height:1.65;margin-top:2px}
-.note-item.flash{animation:noteFlash 1.6s ease}
-
 /* ---------- prototype controls ---------- */
 .proto-fab{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:999px;border:1px solid #ddd6fe;background:#f5f3ff;color:#5b21b6;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s;white-space:nowrap;flex:none}
 .proto-icon{display:none;align-items:center;justify-content:center}
@@ -441,14 +422,6 @@ body.notes-on .note-pin{display:inline-flex}
 .scenario-radio{width:16px;height:16px;border-radius:50%;border:1.5px solid #c3ccd9;flex:none;display:inline-flex;align-items:center;justify-content:center;background:#fff}
 .scenario-btn.active .scenario-radio{border-color:var(--primary);background:var(--primary)}
 .scenario-btn.active .scenario-radio::after{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
-.proto-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #eef1f5;margin-top:10px}
-.proto-row-title{font-size:13.5px;font-weight:600;color:var(--text);line-height:1.4}
-.proto-row-sub{font-size:12px;color:var(--muted);margin-top:1px;line-height:1.4}
-.switch{position:relative;width:38px;height:22px;border-radius:999px;background:#d5dbe5;border:0;cursor:pointer;transition:background .18s;flex:none;padding:0}
-.switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s}
-.switch.on{background:#7c3aed}
-.switch.on::after{transform:translateX(16px)}
-.switch:focus-visible{outline:2px solid #7c3aed;outline-offset:2px}
 .proto-foot{font-size:11.5px;color:#9aa4b2;line-height:1.55;border-top:1px solid #eef1f5;margin-top:10px;padding-top:9px}
 
 /* ---------- toasts ---------- */
@@ -464,12 +437,10 @@ body.notes-on .note-pin{display:inline-flex}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes popIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
-@keyframes pinPop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes toastIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 @keyframes toastOut{to{opacity:0;transform:translateY(-8px)}}
 @keyframes pulseRing{from{opacity:.9;transform:scale(.8)}to{opacity:0;transform:scale(1.25)}}
-@keyframes noteFlash{0%{background:#f1ebff}100%{background:transparent}}
 
 /* ---------- responsive ---------- */
 @media (max-width:1024px){
@@ -560,15 +531,6 @@ body.notes-on .note-pin{display:inline-flex}
   .sider-nav{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
   .proto-panel{top:calc(62px + env(safe-area-inset-top));left:8px;right:8px;width:auto;max-height:calc(100dvh - 78px - env(safe-area-inset-top));padding:14px}
   .scenario-btn{padding:10px 12px;font-size:14px}
-  .proto-row{padding:12px 0}
-  .switch{width:44px;height:26px}
-  .switch::after{width:22px;height:22px}
-  .switch.on::after{transform:translateX(18px)}
-  .drawer-head{padding:calc(16px + env(safe-area-inset-top)) 12px 12px 18px}
-  .drawer .icon-btn{width:42px;height:42px}
-  .drawer-body{padding:6px 18px calc(24px + env(safe-area-inset-bottom))}
-  .note-title{font-size:14.5px}
-  .note-text{font-size:13.5px}
 
   /* page titles */
   .page-head{margin-bottom:12px}
@@ -863,20 +825,6 @@ body.notes-on .note-pin{display:inline-flex}
 
 <div id="modalRoot"></div>
 
-<div class="drawer-mask" id="drawerMask" data-action="close-notes-mask"></div>
-<aside class="drawer" id="notesDrawer" aria-label="Design notes" aria-hidden="true">
-  <div class="drawer-head">
-    <div>
-      <div class="drawer-title">Design notes</div>
-      <div class="drawer-sub">Direct recharge for expiring users — the reasoning behind each decision.</div>
-    </div>
-    <button class="icon-btn" type="button" data-action="close-notes" aria-label="Close design notes">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-    </button>
-  </div>
-  <div class="drawer-body" id="notesList"></div>
-</aside>
-
 <div class="proto-panel" id="protoPanel" role="region" aria-label="Prototype controls"></div>
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
@@ -978,13 +926,6 @@ function fmtDate(ts){
 function startOfDay(ts){ var d = new Date(ts); d.setHours(0,0,0,0); return d.getTime(); }
 function endOfDay(ts){ var d = new Date(ts); d.setHours(23,59,59,0); return d.getTime(); }
 function dayOffset(ts){ return Math.round((startOfDay(ts) - startOfDay(Date.now())) / DAY); }
-function pin(n){
-  return '<button type="button" class="note-pin" data-action="open-note" data-note="' + n + '" aria-label="Design note ' + n + '">' + n + '</button>';
-}
-function pinSpan(n){
-  return '<span class="note-pin" role="button" tabindex="0" data-action="open-note" data-note="' + n + '" aria-label="Design note ' + n + '">' + n + '</span>';
-}
-
 /* =========================================================
    Seed data & status rules
    ========================================================= */
@@ -997,15 +938,6 @@ var SEED_USERS = [
   { id:'102961', phone:'5547991356702',                planId:'m1',  offset:18, avatar:'ua-6' },
   { id:'102970', email:'cliente.plus@icloud.com',      planId:'m6',  offset:34, avatar:'ua-5' },
   { id:'102978', phone:'5585988724415',                planId:'m12', offset:58, avatar:'ua-7' }
-];
-
-var NOTES = [
-  { t:'Recharge lives on each unused card', d:'There is no separate Recharge page or user list. In Generate Cards → Batch Cards, every usable card carries a Recharge action beside Lock. The card and its plan are already fixed, so the reseller only confirms who receives it. Used, expired or locked cards cannot be recharged.' },
-  { t:'Email or Brazilian mobile, with +55 locked', d:'Email and Mobile are a segmented switch above the field. Mobile keeps the +55 country code as a fixed prefix and formats the number as (DDD) 9XXXX-XXXX, so the same account is always entered the same way.' },
-  { t:'Verified before Confirm recharge unlocks', d:'Nothing is checked while typing. A mobile number is checked automatically once all 11 digits are in; email and mobile are checked when the field loses focus or on Enter. Confirm recharge stays disabled until a matching account is found; invalid formats and unknown accounts show a specific inline message.' },
-  { t:'Status is binary: Active or Expired', d:'The result card repeats the account, current plan and expiry date, and labels it Active or Expired. Active accounts extend from their current expiry; expired accounts start from today.' },
-  { t:'Confirm applies the card immediately', d:'Confirm recharge is the only primary action. It consumes the card, binds it to the verified account and marks it USED. No card code is shown or sent to the user, and the card cannot be reused.' },
-  { t:'Receipt and return to Batch Cards', d:'Success shows the audit trail: account, plan, old expiry → new expiry, days added and the card marked as Used. Done, Cancel, close or Esc return to the Batch Cards list, where the card now shows USED and Used By.' }
 ];
 
 /* =========================================================
@@ -1033,8 +965,7 @@ var state = {
   modal:null, viewBatchId:null, vb:emptyVb(), planStock:defaultPlanStock(), recharge:emptyRecharge(),
   gen:{ planId:'', qty:'1', remark:'', error:'', errorType:'', loading:false },
   openSubs:new Set(['cards']),
-  siderOpen:false, controlsOpen:false,
-  notesOn:false, notesOpen:false
+  siderOpen:false, controlsOpen:false
 };
 
 function userById(id){ for (var i=0;i<state.users.length;i++){ if (state.users[i].id === String(id)) return state.users[i]; } return null; }
@@ -1422,13 +1353,13 @@ function lookupCardHTML(){
       '<div class="lookup-card-main">' +
         '<div class="u-name">' + esc(userIdent(u)) + '</div>' +
       '</div>' +
-      '<span class="tag tag-' + st + ' tag-sm"><span class="dot"></span>' + accountStatusLabel(u) + '</span>' + pin(3) +
+      '<span class="tag tag-' + st + ' tag-sm"><span class="dot"></span>' + accountStatusLabel(u) + '</span>' +
     '</div>' +
     '<div class="lookup-facts">' +
       '<div class="fact"><span class="k">Current plan</span><span class="v">' + plan.name + '</span></div>' +
       '<div class="fact"><span class="k">Expires at</span><span class="v">' + fmtDate(u.expiresAt) + '</span></div>' +
     '</div>' +
-    '<div class="lookup-note">' + svg('info', 15) + '<span>' + note + '</span>' + pin(4) + '</div>' +
+    '<div class="lookup-note">' + svg('info', 15) + '<span>' + note + '</span>' + '</div>' +
   '</div>';
 }
 function lookupHTML(){
@@ -1444,7 +1375,7 @@ function lookupHTML(){
       '</div>' +
     '</div>' +
     '<div class="lookup-field">' +
-      '<label class="lookup-label" for="lookupInput">' + (isPhone ? 'Brazil mobile number' : 'Email address') + pinSpan(2) + '</label>' +
+      '<label class="lookup-label" for="lookupInput">' + (isPhone ? 'Brazil mobile number' : 'Email address') + '</label>' +
       '<div class="lookup-input' + (isPhone ? ' has-prefix' : '') + '">' +
         (isPhone ? '<span class="lookup-prefix" aria-hidden="true">+55</span>' : '') +
         '<input id="lookupInput" class="input" type="' + (isPhone ? 'tel' : 'email') + '" inputmode="' + (isPhone ? 'numeric' : 'email') + '" value="' + esc(lookupInputValue()) + '" placeholder="' + (isPhone ? '(11) 98742-1039' : 'name@example.com') + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="lookupMsg"' + (busy ? ' disabled' : '') + ' />' +
@@ -1564,7 +1495,7 @@ function rechargeStep3HTML(u){
         (r.oldPlanId !== plan.id ? '<span class="sub">Changed from ' + PLANS[r.oldPlanId].name + '</span>' : '') + '</span></div>' +
       '<div class="receipt-row"><span class="k">Expiry</span><span class="v"><s>' + fmtDate(r.oldExpiry) + '</s><span class="arrow"> → </span><span class="new-exp">' + fmtDate(r.newExpiry) + '</span>' +
         '<span class="sub">Extended by ' + plan.days + ' days</span></span></div>' +
-      '<div class="receipt-row"><span class="k">Card used ' + pin(6) + '</span><span class="v"><span style="font-family:var(--mono);font-size:13px;letter-spacing:.2px">' + maskCode(card.code) + '</span>' +
+      '<div class="receipt-row"><span class="k">Card used ' + '</span><span class="v"><span style="font-family:var(--mono);font-size:13px;letter-spacing:.2px">' + maskCode(card.code) + '</span>' +
         '<span class="sub">Batch ' + card.batchNo + ' · Marked as Used</span></span></div>' +
     '</div>' +
     '<div class="success-note">' + svg('info', 16) + '<div>No card code was sent or shown to this user. The recharge is already active on the account.</div></div>' +
@@ -1576,7 +1507,7 @@ function fixedCardBarHTML(card){
   return '<div class="fixed-card-bar">' +
     '<span class="card-mini-icon">' + svg('card', 18) + '</span>' +
     '<div class="card-mini-main">' +
-      '<div class="opt-top"><span class="opt-plan">' + plan.name + ' card</span><span class="opt-days">+' + plan.days + ' days</span><span class="soft-tag green">Unused</span>' + pin(1) + '</div>' +
+      '<div class="opt-top"><span class="opt-plan">' + plan.name + ' card</span><span class="opt-days">+' + plan.days + ' days</span><span class="soft-tag green">Unused</span>' + '</div>' +
       '<div class="opt-code">' + esc(card.code) + '</div>' +
       '<div class="opt-sub">Batch ' + esc(card.batchNo) + ' · Applied directly to the account on confirm</div>' +
     '</div>' +
@@ -1588,7 +1519,7 @@ function rechargeFooterHTML(step){
     return '<div class="modal-footer"><div class="footer-left">' +
         '<button type="button" class="btn btn-default" data-action="close-modal"' + (loading ? ' disabled' : '') + '>Cancel</button></div>' +
       '<div class="footer-right"><button type="button" class="btn btn-primary fixed" id="lookupNextBtn" data-action="lookup-next" ' + ((loading || state.recharge.lookupState !== 'found') ? 'disabled' : '') + '>' +
-        (loading ? '<span class="loading-spinner" aria-hidden="true"></span> Recharging…' : 'Confirm recharge' + pinSpan(5)) + '</button></div></div>';
+        (loading ? '<span class="loading-spinner" aria-hidden="true"></span> Recharging…' : 'Confirm recharge') + '</button></div></div>';
   }
   return '<div class="modal-footer"><div class="footer-left"></div>' +
     '<div class="footer-right"><button type="button" class="btn btn-primary" data-action="close-modal">Done</button></div></div>';
@@ -1919,36 +1850,8 @@ function exportBatch(batchId){
 }
 
 /* =========================================================
-   Design notes drawer & prototype controls
+   Prototype controls
    ========================================================= */
-function syncDrawer(){
-  var mask = document.getElementById('drawerMask');
-  var drawer = document.getElementById('notesDrawer');
-  mask.classList.toggle('open', !!state.notesOpen);
-  drawer.classList.toggle('open', !!state.notesOpen);
-  drawer.setAttribute('aria-hidden', state.notesOpen ? 'false' : 'true');
-  document.body.classList.toggle('notes-on', !!state.notesOn);
-}
-function setNotes(on){
-  state.notesOn = !!on;
-  state.notesOpen = !!on;
-  syncDrawer();
-  renderControls();
-}
-function openNote(n){
-  state.notesOn = true;
-  state.notesOpen = true;
-  syncDrawer();
-  renderControls();
-  requestAnimationFrame(function(){
-    var el = document.getElementById('note-' + n);
-    if (!el) return;
-    try { el.scrollIntoView({ block:'center', behavior:'smooth' }); } catch (e) { el.scrollIntoView(); }
-    el.classList.remove('flash');
-    void el.offsetWidth;
-    el.classList.add('flash');
-  });
-}
 function renderControls(){
   var panel = document.getElementById('protoPanel');
   var fab = document.querySelector('.proto-fab');
@@ -1969,8 +1872,6 @@ function renderControls(){
       sc(2, '2 unused cards', '1 Month ×1 · 3 Months ×1') +
       sc(4, '4 unused cards', '1 Month ×2 · 3 Months ×1 · 6 Months ×1') +
     '</div>' +
-    '<div class="proto-row"><div><div class="proto-row-title">Design notes</div><div class="proto-row-sub">Numbered rationale on screen</div></div>' +
-      '<button type="button" class="switch ' + (state.notesOn ? 'on' : '') + '" role="switch" aria-checked="' + (!!state.notesOn) + '" aria-label="Show design notes" data-action="toggle-notes"></button></div>' +
     '<button type="button" class="btn btn-default btn-sm" style="width:100%;margin-top:2px" data-action="reset-demo">' + svg('refresh', 15) + ' Reset demo</button>' +
     '<div class="proto-foot">Dates are relative to today (' + fmtDate(Date.now()) + '). Card codes, emails and phone numbers are fictional.</div>';
 }
@@ -2131,17 +2032,6 @@ function handleAction(action, el, e){
       state.controlsOpen = !state.controlsOpen;
       renderControls();
       break;
-    case 'toggle-notes':
-      setNotes(!state.notesOn);
-      break;
-    case 'open-note':
-      openNote(Number(el.getAttribute('data-note')));
-      break;
-    case 'close-notes':
-    case 'close-notes-mask':
-      state.notesOpen = false;
-      syncDrawer();
-      break;
     case 'set-scenario':
       applyScenario(Number(el.getAttribute('data-n')));
       break;
@@ -2262,9 +2152,6 @@ document.addEventListener('keydown', function(e){
       if (state.recharge && state.recharge.loading) return;
       if (state.modal.type === 'generate' && state.gen.loading) return;
       closeModal();
-    } else if (state.notesOpen){
-      state.notesOpen = false;
-      syncDrawer();
     } else if (state.controlsOpen){
       state.controlsOpen = false;
       renderControls();
@@ -2278,10 +2165,6 @@ document.addEventListener('keydown', function(e){
     e.preventDefault();
     runLookup();
     return;
-  }
-  if ((e.key === 'Enter' || e.key === ' ') && e.target instanceof Element && e.target.matches('.note-pin[role="button"]')){
-    e.preventDefault();
-    e.target.click();
   }
 });
 
@@ -2368,15 +2251,10 @@ function initViewportSync(){
    ========================================================= */
 function init(){
   resetData(0);
-  document.getElementById('notesList').innerHTML = NOTES.map(function(n, i){
-    return '<div class="note-item" id="note-' + (i + 1) + '"><span class="note-num">' + (i + 1) + '</span>' +
-      '<div><div class="note-title">' + n.t + '</div><div class="note-text">' + n.d + '</div></div></div>';
-  }).join('');
   renderSider();
   renderPage();
   renderModal();
   renderControls();
-  syncDrawer();
   initViewportSync();
 }
 init();
