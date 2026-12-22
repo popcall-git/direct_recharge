@@ -2636,6 +2636,7 @@ document.addEventListener('input', function(e){
   } else if (t.id === 'lookupInput'){
     var lr = state.recharge;
     if (!lr || lr.step !== 0) return;
+    var prevValue = lr.lookupValue;
     if (lr.lookupType === 'phone'){
       var rawPhone = t.value;
       var digits = normalizePhoneDigits(rawPhone);
@@ -2653,12 +2654,20 @@ document.addEventListener('input', function(e){
     } else {
       lr.lookupValue = t.value;
     }
+    if (lr.lookupValue === prevValue) return;
+    clearLookupTimer();
     lr.lookupState = 'idle';
     lr.lookupError = '';
     lr.lookupUserId = null;
     lr.lookupToken = (lr.lookupToken || 0) + 1;
     updateLookupUI();
-    scheduleLookup();
+    if (lr.lookupType === 'phone'){
+      /* Mobile numbers are not validated while typing: only check once all
+         11 digits (DDD + 9) are in, or when the field loses focus. */
+      if (String(lr.lookupValue || '').length === 11) runLookup();
+    } else {
+      scheduleLookup();
+    }
   } else if (t.id === 'genPlan'){
     state.gen.planId = t.value;
     clearGenError();
@@ -2694,6 +2703,16 @@ document.addEventListener('change', function(e){
   } else if (t.name === 'rechargePlan'){
     selectPlan(t.value);
   }
+});
+
+document.addEventListener('focusout', function(e){
+  var t = e.target;
+  if (!(t instanceof Element) || t.id !== 'lookupInput') return;
+  var lr = state.recharge;
+  if (!lr || lr.step !== 0 || lr.lookupType !== 'phone') return;
+  if (lr.lookupState !== 'idle') return;
+  var digits = normalizePhoneDigits(lr.lookupValue);
+  if (digits && digits.length !== 11) runLookup();
 });
 
 document.addEventListener('submit', function(e){
